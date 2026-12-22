@@ -2425,14 +2425,37 @@
           showToast('Vui lòng xác minh CAPTCHA trước khi gửi mã OTP', 'error');
           return;
         }
-        currentOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-        otpEmailTarget = email;
-        document.getElementById('otpInput').value = '';
-        document.getElementById('otpError').classList.add('hidden');
-        document.getElementById('otpSection').classList.remove('hidden');
-        lucide.createIcons({ nodes: [document.getElementById('otpSection')] });
-        startOtpCooldown(60);
-        showToast(`Đã gửi yêu cầu mã OTP tới ${email}`, 'info');
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const prevBtnHtml = sendOtpBtn.innerHTML;
+        sendOtpBtn.disabled = true;
+        sendOtpBtn.innerHTML = '<span>Đang gửi mã OTP...</span>';
+        fetch(BACKEND_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'send_otp', email })
+        })
+          .then(r => r.json())
+          .then(data => {
+            if (!data || !data.ok) {
+              sendOtpBtn.disabled = false;
+              sendOtpBtn.innerHTML = prevBtnHtml;
+              showToast((data && data.message) || 'Không thể gửi mã OTP. Vui lòng thử lại.', 'error');
+              return;
+            }
+            currentOtpCode = 'SERVER_OTP';
+            otpEmailTarget = email;
+            document.getElementById('otpInput').value = '';
+            document.getElementById('otpError').classList.add('hidden');
+            document.getElementById('otpSection').classList.remove('hidden');
+            lucide.createIcons({ nodes: [document.getElementById('otpSection')] });
+            startOtpCooldown(60);
+            showToast(`Đã gửi mã OTP 6 số tới ${email}. Vui lòng kiểm tra hộp thư (kể cả mục Spam).`, 'success');
+          })
+          .catch(() => {
+            sendOtpBtn.disabled = false;
+            sendOtpBtn.innerHTML = prevBtnHtml;
+            showToast('Không kết nối được máy chủ gửi OTP. Vui lòng thử lại sau.', 'error');
+          });
       });
 
       document.getElementById('loginForm').addEventListener('submit', (e) => {
@@ -2454,12 +2477,42 @@
           return;
         }
         const entered = document.getElementById('otpInput').value.trim();
-        if (entered !== currentOtpCode) {
+        if (!/^\d{6}$/.test(entered)) {
           otpErr.classList.remove('hidden');
           return;
         }
-        otpErr.classList.add('hidden');
-        enterApp(email);
+        const submitBtn = document.querySelector('#loginForm button[type="submit"]');
+        const prevSubmitHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span>Đang xác minh mã OTP...</span>';
+        }
+        fetch(BACKEND_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'verify_otp', email, otp: entered })
+        })
+          .then(r => r.json())
+          .then(data => {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = prevSubmitHtml;
+            }
+            if (!data || !data.ok) {
+              otpErr.textContent = (data && data.message) || 'Mã OTP không chính xác hoặc đã hết hạn.';
+              otpErr.classList.remove('hidden');
+              return;
+            }
+            otpErr.classList.add('hidden');
+            enterApp(email);
+          })
+          .catch(() => {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = prevSubmitHtml;
+            }
+            showToast('Không kết nối được máy chủ xác minh OTP. Vui lòng thử lại.', 'error');
+          });
       });
 
       document.getElementById('loginEmailInput').addEventListener('input', () => {
@@ -2728,7 +2781,7 @@
       });
 
       // Google Gemini AI Registration Support Page (Gemini 3+ Free Model Auto-Selector)
-      const BACKEND_API_URL = ''; // Dán link Google Apps Script Web App (/exec) vào đây khi đã triển khai
+      const BACKEND_API_URL = 'https://script.google.com/macros/s/AKfycbw0vkUi_SZCMeel1ywaa_8Qy3mUCpHjoOaTz1RTamCswHde7G5JpgixPo8q4Q5NExfq/exec';
       let geminiWelcomeShown = false;
       const FREE_GEMINI_MODELS = [
         'gemini-3.8-flash',
