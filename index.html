@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HarmonyAdmin — Quản lý App Music (iOS 27 Liquid Glass)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ios-glass-fill: rgba(255, 255, 255, 0.085);
+      --ios-glass-fill-hover: rgba(255, 255, 255, 0.13);
+      --ios-glass-dock: rgba(28, 30, 42, 0.42);
+      --ios-glass-border: rgba(255, 255, 255, 0.17);
+      --ios-glass-border-strong: rgba(255, 255, 255, 0.28);
+      --ios-specular: rgba(255, 255, 255, 0.34);
+      --ios-blur: blur(36px) saturate(185%) brightness(1.04);
+      --ios-spring: cubic-bezier(0.28, 1.12, 0.42, 1);
+    }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #05070d;
+      color: #f8fafc;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Silky Apple iOS 27 Atmospheric Mesh Backdrop (no harsh grid or refraction pattern) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 58% at 15% 15%, rgba(56, 189, 248, 0.30) 0%, transparent 62%),
+        radial-gradient(ellipse 62% 55% at 88% 12%, rgba(99, 102, 241, 0.34) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 56% at 80% 85%, rgba(16, 185, 129, 0.24) 0%, transparent 62%),
+        radial-gradient(ellipse 58% 52% at 18% 84%, rgba(168, 85, 247, 0.24) 0%, transparent 60%),
+        linear-gradient(160deg, #060913 0%, #090d1a 48%, #0a0b16 100%);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(88px);
+      opacity: 0.48;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .orb-1 {
+      width: 44vw;
+      height: 44vw;
+      max-width: 560px;
+      max-height: 560px;
+      top: -6%;
+      left: 2%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.62) 0%, rgba(14, 165, 233, 0.22) 55%, transparent 100%);
+      animation: floatOrb1 24s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 46vw;
+      height: 46vw;
+      max-width: 600px;
+      max-height: 600px;
+      top: 12%;
+      right: -6%;
+      background: radial-gradient(circle, rgba(129, 140, 248, 0.58) 0%, rgba(99, 102, 241, 0.20) 58%, transparent 100%);
+      animation: floatOrb2 28s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 42vw;
+      height: 42vw;
+      max-width: 520px;
+      max-height: 520px;
+      bottom: -8%;
+      left: 24%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.46) 0%, rgba(6, 182, 212, 0.16) 56%, transparent 100%);
+      animation: floatOrb3 26s ease-in-out infinite alternate;
+    }
+    .orb-4 {
+      width: 30vw;
+      height: 30vw;
+      max-width: 380px;
+      max-height: 380px;
+      bottom: 14%;
+      left: -4%;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.42) 0%, rgba(236, 72, 153, 0.12) 60%, transparent 100%);
+      opacity: 0.36;
+      animation: floatOrb2 32s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(38px, 24px) scale(1.06); }
+    }
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-36px, 34px) scale(1.05); }
+    }
+    @keyframes floatOrb3 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(42px, -28px) scale(1.07); }
+    }
+
+    /* APPLE iOS 27 LIQUID GLASS — Ultra-clean frosted translucency, fine specular edge, ZERO refraction distortion */
+    .liquid-glass {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.05) 100%);
+      backdrop-filter: var(--ios-blur);
+      -webkit-backdrop-filter: var(--ios-blur);
+      border: 1px solid var(--ios-glass-border);
+      box-shadow:
+        0 18px 42px -18px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.09) 38%, rgba(255, 255, 255, 0.03) 72%, rgba(255, 255, 255, 0.18) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .liquid-glass-hover {
+      transition: transform 0.28s var(--ios-spring), background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .liquid-glass-hover:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.075) 100%);
+      border-color: var(--ios-glass-border-strong);
+      transform: translateY(-2px);
+      box-shadow:
+        0 24px 48px -18px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Floating Capsule Dock (iOS 27 Control Bar, Mini Player, Bottom Navigation, Login Card) */
+    .liquid-dock {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.145) 0%, rgba(22, 26, 38, 0.46) 100%);
+      backdrop-filter: blur(42px) saturate(195%) brightness(1.06);
+      -webkit-backdrop-filter: blur(42px) saturate(195%) brightness(1.06);
+      border: 1px solid rgba(255, 255, 255, 0.23);
+      box-shadow:
+        0 26px 60px -16px rgba(0, 0, 0, 0.62),
+        0 2px 12px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.09);
+    }
+    .liquid-dock::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0.04) 74%, rgba(255, 255, 255, 0.24) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Smooth sliding capsule indicator inside the bottom navigation bar */
+    #navActiveLens {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 4px 16px -4px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.58),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.34s var(--ios-spring), width 0.34s var(--ios-spring);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .tg-nav-btn {
+      position: relative;
+      z-index: 1;
+      color: rgba(255, 255, 255, 0.68);
+      transition: color 0.2s ease, transform 0.22s var(--ios-spring);
+    }
+    .tg-nav-btn:hover {
+      color: #ffffff;
+    }
+    .tg-nav-btn.active {
+      color: #ffffff;
+    }
+    .tg-nav-btn.active i {
+      transform: scale(1.06);
+    }
+    .tg-nav-btn .tg-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+    .tg-nav-btn.active .tg-badge {
+      background: rgba(56, 189, 248, 0.34);
+      border-color: rgba(186, 230, 253, 0.55);
+    }
+
+    /* Smooth 60FPS full-screen Liquid Glass sheet (iOS 27 Sheet) */
+    .liquid-page-fast {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(12, 16, 26, 0.72) 100%);
+      backdrop-filter: blur(44px) saturate(180%);
+      -webkit-backdrop-filter: blur(44px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 30px 76px -18px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+      transform: translateZ(0);
+      will-change: transform, opacity;
+    }
+    body.gemini-open .orb {
+      animation-play-state: paused !important;
+    }
+
+    /* Clean iOS 27 Frosted Modal (refraction filter removed) */
+    .liquid-modal {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(14, 18, 30, 0.68) 100%);
+      backdrop-filter: blur(42px) saturate(190%);
+      -webkit-backdrop-filter: blur(42px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 32px 84px -18px rgba(0, 0, 0, 0.74),
+        inset 0 1px 0 rgba(255, 255, 255, 0.46),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-input::placeholder { color: rgba(255, 255, 255, 0.48); }
+    .glass-input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(186, 230, 253, 0.68);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+    .glass-input option { background: #0c111e; color: #f8fafc; }
+
+    .glass-btn-primary {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(56, 189, 248, 0.36) 100%);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #ffffff;
+      box-shadow:
+        0 10px 26px -10px rgba(14, 165, 233, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.58);
+      transition: transform 0.2s var(--ios-spring), filter 0.18s ease, box-shadow 0.18s ease;
+    }
+    .glass-btn-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow:
+        0 14px 30px -10px rgba(14, 165, 233, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    .glass-btn-primary:active { transform: translateY(0) scale(0.985); }
+
+    .glass-btn-secondary {
+      background: rgba(255, 255, 255, 0.085);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.94);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ios-spring);
+    }
+    .glass-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+    .glass-btn-secondary:active { transform: scale(0.985); }
+
+    .glass-track-pill {
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .text-crisp {
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Subtle iOS-style scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.34); }
+
+    /* Clean iOS Range sliders */
+    input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 9999px; background: rgba(255, 255, 255, 0.24); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; height: 14px; width: 14px; border-radius: 9999px;
+      background: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); margin-top: -5px; transition: transform 0.18s var(--ios-spring);
+    }
+    input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.18); }
+    input[type="range"]::-moz-range-track { height: 4px; border-radius: 9999px; background: rgba(255, 255, 255, 0.24); }
+    input[type="range"]::-moz-range-thumb { height: 14px; width: 14px; border: none; border-radius: 9999px; background: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+
+    .equalizer-bar {
+      display: inline-block; width: 3px; border-radius: 2px; background-color: #ffffff; animation: eq 0.85s ease-in-out infinite;
+    }
+    .equalizer-bar:nth-child(2) { animation-delay: 0.2s; }
+    .equalizer-bar:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    .fade-in { animation: fadeIn 0.26s var(--ios-spring); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-white selection:bg-cyan-400/35 selection:text-white">
+
+  <!-- Apple iOS 27 Atmospheric Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <!-- FULL-SCREEN LIQUID GLASS REGISTRATION OVERLAY -->
+  <div id="loginScreen" class="fixed inset-0 z-[70] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="liquid-dock w-full max-w-md rounded-[32px] p-6 sm:p-7 fade-in space-y-4 m-auto">
+      <!-- Brand Header -->
+      <div class="text-center space-y-1.5">
+        <div class="w-13 h-13 w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-emerald-300/70 via-cyan-400/70 to-indigo-400/70 flex items-center justify-center border border-white/60 shadow-xl">
+          <i data-lucide="disc-3" class="w-6 h-6 text-white"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white text-crisp">Đăng ký HarmonyAdmin</h2>
+        <p class="text-xs sm:text-sm text-white/75">Xác minh CAPTCHA mỗi lần vào web · Dữ liệu vẫn được giữ lại</p>
+      </div>
+
+      <!-- Top Button: Register with Google Account (REQUIRES CAPTCHA first) -->
+      <div class="space-y-1.5">
+        <button id="googleSignupBtn" type="button" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-full bg-white/90 hover:bg-white text-zinc-900 font-semibold text-sm shadow-lg border border-white/80 transition hover:-translate-y-0.5 active:translate-y-0 opacity-60">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Đăng ký bằng tài khoản Google</span>
+        </button>
+        <p id="googleCaptchaHint" class="text-[11px] text-center text-amber-200/85">Cần xác minh CAPTCHA trước khi đăng ký bằng Google</p>
+      </div>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3 text-[11px] uppercase tracking-wider text-white/55">
+        <div class="flex-1 h-px bg-white/20"></div>
+        <span>Hoặc đăng ký bằng Gmail</span>
+        <div class="flex-1 h-px bg-white/20"></div>
+      </div>
+
+      <!-- Gmail + Cloudflare Turnstile CAPTCHA + Send OTP Form -->
+      <form id="loginForm" class="space-y-3.5">
+        <div>
+          <label for="loginEmailInput" class="block text-xs font-medium text-white/85 mb-1.5">Địa chỉ Gmail *</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-white/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="loginEmailInput" type="email" required placeholder="tenban@gmail.com" autocomplete="email" class="glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm">
+          </div>
+          <p id="loginEmailError" class="hidden text-[11px] text-rose-200 mt-1.5 pl-1">Vui lòng nhập địa chỉ Gmail hợp lệ (ví dụ: tenban@gmail.com).</p>
+        </div>
+
+        <!-- Cloudflare Turnstile Widget (Site key only; secret key stays on server) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-white/85 font-medium">Xác thực bảo mật (CAPTCHA)</span>
+            <span id="captchaStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/15 border border-white/25 text-white/80">Chờ xác minh</span>
+          </div>
+          <div class="glass-track-pill rounded-2xl p-3 flex flex-col items-center justify-center min-h-[76px] overflow-hidden">
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAG6YgreWsRKfnld3" data-theme="dark" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError"></div>
+            <p id="turnstileErrorText" class="hidden text-[11px] text-rose-200/90 text-center mt-2">
+              Không thể xác minh Turnstile trên tên miền hiện tại. Vui lòng thử lại trên tên miền đã đăng ký với Cloudflare.
+            </p>
+          </div>
+        </div>
+
+        <!-- Button right below CAPTCHA: Send OTP to Gmail -->
+        <button id="sendOtpBtn" type="button" disabled class="w-full py-2.5 rounded-full glass-btn-secondary font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span id="sendOtpBtnLabel">Gửi mã OTP về Gmail</span>
+        </button>
+
+        <!-- OTP Verification Box (revealed after clicking Send OTP) -->
+        <div id="otpSection" class="hidden space-y-3 pt-1 fade-in">
+          <div>
+            <label for="otpInput" class="block text-xs font-medium text-white/85 mb-1.5">Nhập mã OTP (6 số) *</label>
+            <div class="relative">
+              <i data-lucide="key-round" class="w-4 h-4 text-white/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập 6 chữ số OTP" class="glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm tracking-[0.25em] font-semibold">
+            </div>
+            <p id="otpError" class="hidden text-[11px] text-rose-200 mt-1.5 pl-1">Mã OTP không chính xác. Vui lòng kiểm tra lại.</p>
+          </div>
+          <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-full glass-btn-primary font-semibold text-sm flex items-center justify-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Xác nhận mã OTP & Đăng ký vào web</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="pt-1 border-t border-white/10">
+        <button id="openAdminModalBtn" type="button" class="w-full py-2 rounded-full bg-white/[0.06] hover:bg-amber-400/20 border border-white/15 hover:border-amber-300/40 text-xs font-medium text-white/75 hover:text-amber-100 inline-flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span>Vào nhanh Admin (SERVER)</span>
+        </button>
+      </div>
+
+
+    </div>
+
+  </div>
+
+  <!-- Floating Google Gemini AI Support Button (FAB) -->
+  <button id="openGeminiSupportBtn" type="button" title="Hỗ trợ đăng ký bằng AI Google Gemini" aria-label="Mở trợ lý AI Google Gemini" style="position:fixed;bottom:20px;right:20px;z-index:71;" class="liquid-dock rounded-full pl-3.5 pr-4 py-2.5 flex items-center gap-2.5 hover:scale-105 active:scale-95 transition shadow-[0_12px_36px_-6px_rgba(96,165,250,0.55)] border border-white/50 group">
+      <span class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/55 flex items-center justify-center shrink-0 shadow-md">
+        <i data-lucide="headset" class="w-4 h-4 text-white"></i>
+      </span>
+      <span class="text-xs sm:text-sm font-semibold text-white text-crisp">Bộ phận hỗ trợ</span>
+  </button>
+
+  <!-- DEDICATED PAGE: GOOGLE GEMINI AI REGISTRATION SUPPORT (Redesigned + Free Model Selector) -->
+  <div id="geminiSupportPage" class="fixed inset-0 z-[72] hidden items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+    <div class="liquid-page-fast w-full max-w-3xl h-[92vh] max-h-[820px] rounded-[32px] overflow-hidden flex flex-col fade-in">
+      <!-- Elegant Header -->
+      <div class="px-4 sm:px-6 py-4 border-b border-white/15 flex items-center justify-between gap-3 shrink-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-emerald-500/10">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="backToRegisterBtn" type="button" class="glass-btn-secondary w-9 h-9 rounded-full flex items-center justify-center shrink-0 hover:scale-105 transition" title="Quay lại trang đăng ký" aria-label="Quay lại trang đăng ký">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/55 flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(52,211,153,0.4)]">
+            <i data-lucide="headset" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-white truncate text-crisp">Hỗ trợ đăng ký · HarmonyAdmin</h2>
+              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-400/20 border border-emerald-200/40 text-emerald-100">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>Sẵn sàng
+              </span>
+            </div>
+            <p class="text-[11px] text-white/70 truncate">Chẩn đoán lỗi đăng ký, Turnstile CAPTCHA, OTP Gmail & tài khoản Google</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Issue Chips -->
+      <div class="px-4 sm:px-6 py-2.5 border-b border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" data-gemini-prompt="Tôi bị lỗi không xác minh được CAPTCHA Turnstile" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Lỗi CAPTCHA Turnstile</button>
+        <button type="button" data-gemini-prompt="Tại sao tôi không gửi được hoặc không nhận được mã OTP?" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Lỗi mã OTP Gmail</button>
+        <button type="button" data-gemini-prompt="Nút Đăng ký bằng tài khoản Google bị khóa mờ" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Nút Google bị khóa</button>
+        <button type="button" data-gemini-prompt="Lỗi nhập địa chỉ Gmail không hợp lệ" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Lỗi định dạng Gmail</button>
+        <button type="button" id="clearGeminiChatBtn" class="ml-auto glass-track-pill hover:bg-rose-400/20 px-3 py-1.5 rounded-full text-[11px] text-white/75 hover:text-rose-100 whitespace-nowrap transition inline-flex items-center gap-1">
+          <i data-lucide="trash-2" class="w-3 h-3"></i><span>Xóa chat</span>
+        </button>
+      </div>
+
+      <!-- Chat Messages -->
+      <div id="geminiChatMessages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4"></div>
+
+      <!-- Composer with Image Attachment -->
+      <form id="geminiChatForm" class="p-3.5 sm:p-4 border-t border-white/15 bg-white/[0.04] shrink-0 space-y-2">
+        <div id="geminiImagePreviewBar" class="hidden items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/10 border border-white/25 fade-in">
+          <img id="geminiImagePreviewThumb" src="" alt="Ảnh lỗi đính kèm" class="w-11 h-11 rounded-xl object-cover border border-white/30 shrink-0">
+          <div class="min-w-0 flex-1">
+            <div id="geminiImagePreviewName" class="text-xs font-medium text-white truncate"></div>
+            <div class="text-[10px] text-white/60">Sẵn sàng gửi kèm cho bộ phận hỗ trợ phân tích</div>
+          </div>
+          <button id="removeGeminiImageBtn" type="button" class="p-1.5 rounded-full hover:bg-white/20 text-white/75 hover:text-white transition shrink-0" title="Gỡ ảnh">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="glass-track-pill rounded-full p-1.5 flex items-center gap-1.5">
+          <label for="geminiImageInput" class="w-9 h-9 rounded-full hover:bg-white/15 text-white/80 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition" title="Gửi ảnh chụp lỗi">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <input id="geminiImageInput" type="file" accept="image/*" class="hidden">
+          </label>
+          <input id="geminiChatInput" type="text" placeholder="Mô tả lỗi hoặc gửi ảnh chụp màn hình..." class="flex-1 bg-transparent px-2 py-2 text-sm text-white placeholder:text-white/55 focus:outline-none min-w-0">
+          <button id="geminiSendBtn" type="submit" class="glass-btn-primary w-10 h-10 rounded-full flex items-center justify-center shrink-0 hover:scale-105 transition" title="Gửi tin nhắn" aria-label="Gửi tin nhắn">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: App Tweaks Tab Password Lock -->
+  <div id="tweakLockModal" class="fixed inset-0 z-[76] hidden items-center justify-center p-4 bg-black/55 backdrop-blur-md">
+    <div class="liquid-modal w-full max-w-sm rounded-3xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-xl bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 flex items-center justify-center">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-sm font-semibold text-white">Mở khóa Tinh chỉnh App</h3>
+        </div>
+        <button data-close-modal="tweakLockModal" type="button" class="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="tweakLockForm" class="p-5 space-y-4">
+        <div>
+          <label for="tweakPasswordInput" class="block text-xs font-medium text-white/85 mb-1.5">Nhập mật khẩu để vào mục Tinh chỉnh *</label>
+          <div class="relative">
+            <i data-lucide="key-round" class="w-4 h-4 text-white/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="tweakPasswordInput" type="password" required placeholder="Nhập mật khẩu mở khóa..." class="glass-input w-full pl-10 pr-10 py-2.5 rounded-2xl text-sm">
+            <button id="toggleTweakPwdBtn" type="button" class="p-1.5 rounded-full text-white/60 hover:text-white absolute right-2 top-1/2 -translate-y-1/2 transition" aria-label="Hiện hoặc ẩn mật khẩu">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="tweakPasswordError" class="hidden text-[11px] text-rose-200 mt-1.5 pl-1">Mật khẩu không chính xác. Vui lòng thử lại.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="tweakLockModal" class="glass-btn-secondary px-4 py-2 rounded-full text-xs font-medium">Hủy</button>
+          <button type="submit" class="glass-btn-primary px-5 py-2 rounded-full text-xs font-semibold">Mở khóa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SERVER Admin Quick Login -->
+  <div id="adminLoginModal" class="fixed inset-0 z-[76] hidden items-center justify-center p-4 bg-black/55 backdrop-blur-md">
+    <div class="liquid-modal w-full max-w-sm rounded-3xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-200 flex items-center justify-center">
+            <i data-lucide="shield" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-sm font-semibold text-white">Truy cập SERVER Admin</h3>
+        </div>
+        <button data-close-modal="adminLoginModal" type="button" class="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="adminLoginForm" class="p-5 space-y-4">
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-medium text-white/85 mb-1.5">Mật khẩu Admin *</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-white/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="adminPasswordInput" type="password" required placeholder="Nhập mật khẩu SERVER Admin..." class="glass-input w-full pl-10 pr-10 py-2.5 rounded-2xl text-sm">
+            <button id="toggleAdminPwdBtn" type="button" class="p-1.5 rounded-full text-white/60 hover:text-white absolute right-2 top-1/2 -translate-y-1/2 transition" aria-label="Hiện hoặc ẩn mật khẩu">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="adminPasswordError" class="hidden text-[11px] text-rose-200 mt-1.5 pl-1">Mật khẩu Admin không chính xác.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="adminLoginModal" class="glass-btn-secondary px-4 py-2 rounded-full text-xs font-medium">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 border border-white/40 text-zinc-950 font-semibold text-xs hover:brightness-110 transition shadow-lg">Vào Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google Account Picker Modal (Demo OAuth Flow) -->
+  <div id="googlePickerModal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/50 backdrop-blur-md">
+    <div class="liquid-modal w-full max-w-sm rounded-3xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <h3 class="text-sm font-semibold text-white">Chọn tài khoản Google</h3>
+        </div>
+        <button data-close-modal="googlePickerModal" class="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-white/70">Nhập Gmail bạn muốn dùng để đăng ký nhanh trong chế độ xem trước (kết nối OAuth thật cần Client ID và máy chủ xác thực):</p>
+        <form id="googleQuickForm" class="space-y-3">
+          <input id="googleQuickEmail" type="email" required placeholder="ban@gmail.com" value="admin@gmail.com" class="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm">
+          <button type="submit" class="w-full py-2.5 rounded-full bg-white text-zinc-900 font-semibold text-sm hover:bg-white/90 transition">Tiếp tục với Google</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Floating Top Brand Header (No hamburger menu, navigation is at the bottom like Telegram) -->
+  <div id="appShell" class="hidden flex-col flex-1 min-h-screen">
+  <header class="sticky top-0 z-30 px-3 sm:px-5 pt-3">
+    <div class="max-w-7xl mx-auto liquid-dock rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-emerald-300/60 via-cyan-400/60 to-indigo-400/60 flex items-center justify-center border border-white/55 shadow-lg shrink-0">
+          <i data-lucide="disc-3" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm tracking-tight text-white text-crisp leading-none truncate">HarmonyAdmin</div>
+          <div class="text-[11px] text-white/75 mt-0.5 truncate">True Liquid Glass · App Music</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex glass-track-pill px-3 py-1.5 rounded-full items-center gap-1.5 text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
+          <span class="text-white/80">Âm thanh</span>
+          <span id="synthStatusBadge" class="font-semibold text-emerald-200">Bật</span>
+        </div>
+        <div id="userChip" class="hidden md:flex glass-track-pill px-3 py-1.5 rounded-full items-center gap-1.5 text-[11px] max-w-[160px]">
+          <i data-lucide="user-circle" class="w-3.5 h-3.5 text-cyan-200 shrink-0"></i>
+          <span id="userEmailLabel" class="text-white/90 truncate"></span>
+        </div>
+        <button id="logoutBtn" type="button" class="glass-btn-secondary p-2 rounded-full text-white/85 hover:text-white" title="Đăng xuất">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+        <button id="globalAddTrackBtn" type="button" class="glass-btn-primary inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-semibold text-xs sm:text-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Thêm bài hát</span>
+          <span class="sm:hidden">Thêm</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 pt-5 pb-52 sm:pb-44 space-y-5">
+
+    <!-- Page Title -->
+    <div class="px-1">
+      <h1 id="pageTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-white text-crisp">Tổng quan</h1>
+      <p id="pageSubtitle" class="text-xs sm:text-sm text-white/75 mt-0.5 text-crisp">Thống kê lượt nghe, thư viện nhạc và nội dung nổi bật</p>
+    </div>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view-section space-y-5 fade-in">
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div class="liquid-glass liquid-glass-hover p-4 sm:p-5 rounded-3xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm text-white/80 font-medium text-crisp">Tổng bài hát</span>
+            <div class="w-9 h-9 rounded-2xl bg-emerald-300/20 border border-white/35 text-emerald-200 flex items-center justify-center">
+              <i data-lucide="music-2" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="kpiTracks" class="text-2xl sm:text-3xl font-bold text-white tracking-tight text-crisp">0</div>
+          <div id="kpiPublished" class="text-xs text-emerald-200 mt-1.5 font-medium text-crisp">0 đã phát hành</div>
+        </div>
+
+        <div class="liquid-glass liquid-glass-hover p-4 sm:p-5 rounded-3xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm text-white/80 font-medium text-crisp">Tổng lượt nghe</span>
+            <div class="w-9 h-9 rounded-2xl bg-sky-300/20 border border-white/35 text-sky-200 flex items-center justify-center">
+              <i data-lucide="headphones" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="kpiPlays" class="text-2xl sm:text-3xl font-bold text-white tracking-tight text-crisp">0</div>
+          <div class="text-xs text-white/75 mt-1.5 text-crisp">Tích lũy toàn thư viện</div>
+        </div>
+
+        <div class="liquid-glass liquid-glass-hover p-4 sm:p-5 rounded-3xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm text-white/80 font-medium text-crisp">Nghệ sĩ</span>
+            <div class="w-9 h-9 rounded-2xl bg-amber-300/20 border border-white/35 text-amber-200 flex items-center justify-center">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="kpiArtists" class="text-2xl sm:text-3xl font-bold text-white tracking-tight text-crisp">0</div>
+          <div id="kpiVerifiedArtists" class="text-xs text-amber-200 mt-1.5 font-medium text-crisp">0 đã xác minh</div>
+        </div>
+
+        <div class="liquid-glass liquid-glass-hover p-4 sm:p-5 rounded-3xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm text-white/80 font-medium text-crisp">Danh sách phát</span>
+            <div class="w-9 h-9 rounded-2xl bg-pink-300/20 border border-white/35 text-pink-200 flex items-center justify-center">
+              <i data-lucide="list-music" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="kpiPlaylists" class="text-2xl sm:text-3xl font-bold text-white tracking-tight text-crisp">0</div>
+          <div id="kpiFavorites" class="text-xs text-pink-200 mt-1.5 font-medium text-crisp">0 bài yêu thích</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div class="lg:col-span-2 liquid-glass p-4 sm:p-5 rounded-3xl">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-white text-crisp">Xu hướng lượt nghe</h2>
+              <p class="text-xs text-white/70">Phân tích theo chu kỳ mẫu</p>
+            </div>
+            <div class="glass-track-pill inline-flex rounded-full p-1 text-xs gap-0.5">
+              <button id="chartRangeAuto" data-range="auto" class="chart-range-btn px-3 py-1 rounded-full bg-white/25 text-white font-medium border border-white/40 transition">Tự động</button>
+              <button id="chartRange7" data-range="7" class="chart-range-btn px-3 py-1 rounded-full text-white/75 hover:text-white transition">7 ngày</button>
+              <button id="chartRange30" data-range="30" class="chart-range-btn px-3 py-1 rounded-full text-white/75 hover:text-white transition">6 tháng</button>
+            </div>
+          </div>
+          <div class="relative h-64">
+            <canvas id="playsLineChart"></canvas>
+          </div>
+        </div>
+
+        <div class="liquid-glass p-4 sm:p-5 rounded-3xl">
+          <div class="mb-4">
+            <h2 class="text-sm sm:text-base font-semibold text-white text-crisp">Cơ cấu thể loại</h2>
+            <p class="text-xs text-white/70">Tự động cập nhật theo thư viện</p>
+          </div>
+          <div class="relative h-64">
+            <canvas id="genreDoughnutChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Tracks -->
+      <div class="liquid-glass rounded-3xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white text-crisp">Top bài hát lượt nghe cao</h2>
+            <p class="text-xs text-white/70">Nhấn vào nút phát để nghe thử nhanh</p>
+          </div>
+          <button id="goToTracksBtn" class="glass-btn-secondary text-xs font-medium px-3 py-1.5 rounded-full inline-flex items-center gap-1">
+            <span>Xem tất cả</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="topTracksContainer" class="divide-y divide-white/15"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TRACKS LIBRARY -->
+    <section id="view-tracks" class="view-section hidden space-y-4 fade-in">
+      <div class="liquid-glass p-3.5 sm:p-4 rounded-3xl flex flex-col md:flex-row gap-3 md:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-white/65 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="trackSearchInput" type="text" placeholder="Tìm tên bài hát, nghệ sĩ, album..." class="glass-input w-full pl-10 pr-4 py-2 rounded-full text-sm">
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="genreFilter" class="glass-input px-3.5 py-2 rounded-full text-xs sm:text-sm cursor-pointer">
+            <option value="all">Mọi thể loại</option>
+          </select>
+          <select id="statusFilter" class="glass-input px-3.5 py-2 rounded-full text-xs sm:text-sm cursor-pointer">
+            <option value="all">Mọi trạng thái</option>
+            <option value="published">Đã phát hành</option>
+            <option value="draft">Bản nháp</option>
+            <option value="hidden">Đang ẩn</option>
+          </select>
+          <select id="sortFilter" class="glass-input px-3.5 py-2 rounded-full text-xs sm:text-sm cursor-pointer">
+            <option value="plays_desc">Lượt nghe giảm dần</option>
+            <option value="title_asc">Tên A → Z</option>
+            <option value="newest">Mới nhất</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="liquid-glass rounded-3xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="border-b border-white/15 text-[11px] font-semibold uppercase tracking-wider text-white/75 bg-white/[0.04]">
+                <th class="py-3.5 px-4 w-12 text-center">#</th>
+                <th class="py-3.5 px-4">Bài hát & Album</th>
+                <th class="py-3.5 px-4">Nghệ sĩ</th>
+                <th class="py-3.5 px-4">Thể loại</th>
+                <th class="py-3.5 px-4 text-right">Lượt nghe</th>
+                <th class="py-3.5 px-4 text-center">Thời lượng</th>
+                <th class="py-3.5 px-4 text-center">Trạng thái</th>
+                <th class="py-3.5 px-4 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tracksTableBody" class="divide-y divide-white/10 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="tracksEmptyState" class="hidden py-14 text-center px-4">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 text-white mx-auto flex items-center justify-center mb-3">
+            <i data-lucide="search-x" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-medium text-white">Không tìm thấy bài hát phù hợp</p>
+          <p class="text-xs text-white/70 mt-1">Thử thay đổi bộ lọc tìm kiếm hoặc thêm bài hát mới.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PLAYLISTS -->
+    <section id="view-playlists" class="view-section hidden space-y-5 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white text-crisp">Bộ sưu tập & Danh sách phát</h2>
+          <p class="text-xs text-white/75">Quản lý playlist nổi bật hiển thị trên ứng dụng người dùng</p>
+        </div>
+        <button id="openAddPlaylistBtn" class="glass-btn-primary inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full font-semibold text-sm">
+          <i data-lucide="list-plus" class="w-4 h-4"></i>
+          <span>Tạo danh sách phát</span>
+        </button>
+      </div>
+      <div id="playlistsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW 4: MUSIC APP REMOTE CONFIG / SERVER CONTROL (Password protected: Lê Phạm Gia Phước) -->
+    <section id="view-tweak" class="view-section hidden space-y-5 fade-in max-w-5xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white text-crisp flex items-center gap-2">
+            <i data-lucide="server" class="w-4 h-4 text-emerald-200"></i>
+            <span>Tinh chỉnh App Music (Server Remote Config)</span>
+          </h2>
+          <p class="text-xs text-white/75 mt-0.5">Cấu hình từ xa cho ứng dụng Music kết nối đến server web này — lưu & xuất JSON để app đọc trực tiếp</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="saveAppConfigBtn" type="button" class="glass-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+            <span>Lưu cấu hình Server</span>
+          </button>
+          <button id="lockTweakTabBtn" type="button" class="glass-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Khóa</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Server Status & Maintenance Mode -->
+        <div class="liquid-glass p-5 rounded-3xl space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-rose-200"></i>
+              <span>Trạng thái Server App</span>
+            </h3>
+            <span id="serverStatusPill" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-400/20 border border-emerald-200/40 text-emerald-100">Đang hoạt động</span>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-2 border-b border-white/10">
+            <div>
+              <div class="text-xs font-medium text-white">Chế độ bảo trì (Maintenance)</div>
+              <div class="text-[11px] text-white/60">Tạm khóa app phía người dùng để nâng cấp server</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="cfgMaintenanceMode" class="sr-only peer">
+              <div class="w-10 h-5 bg-white/15 border border-white/30 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-400/80"></div>
+            </label>
+          </div>
+          <div>
+            <label for="cfgMaintenanceMsg" class="block text-xs font-medium text-white/80 mb-1.5">Thông báo khi bảo trì</label>
+            <textarea id="cfgMaintenanceMsg" rows="2" class="glass-input w-full px-3.5 py-2 rounded-2xl text-xs resize-none" placeholder="Hệ thống đang nâng cấp, vui lòng quay lại sau..."></textarea>
+          </div>
+        </div>
+
+        <!-- App Version & Force Update -->
+        <div class="liquid-glass p-5 rounded-3xl space-y-4">
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="download-cloud" class="w-4 h-4 text-sky-200"></i>
+            <span>Phiên bản & Cập nhật App</span>
+          </h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="cfgLatestVersion" class="block text-xs font-medium text-white/80 mb-1.5">Phiên bản mới nhất</label>
+              <input id="cfgLatestVersion" type="text" placeholder="2.4.0" class="glass-input w-full px-3 py-2 rounded-2xl text-xs">
+            </div>
+            <div>
+              <label for="cfgMinVersion" class="block text-xs font-medium text-white/80 mb-1.5">Phiên bản tối thiểu</label>
+              <input id="cfgMinVersion" type="text" placeholder="2.0.0" class="glass-input w-full px-3 py-2 rounded-2xl text-xs">
+            </div>
+          </div>
+          <div>
+            <label for="cfgUpdateUrl" class="block text-xs font-medium text-white/80 mb-1.5">Link tải bản cập nhật</label>
+            <input id="cfgUpdateUrl" type="url" placeholder="https://..." class="glass-input w-full px-3 py-2 rounded-2xl text-xs">
+          </div>
+          <label class="flex items-center gap-2.5 cursor-pointer pt-0.5">
+            <input type="checkbox" id="cfgForceUpdate" class="w-4 h-4 rounded accent-sky-300">
+            <span class="text-xs text-white/90">Bắt buộc người dùng cập nhật (Force Update)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Feature Flags sent to Music App -->
+        <div class="liquid-glass p-5 rounded-3xl space-y-3">
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="toggle-right" class="w-4 h-4 text-emerald-200"></i>
+            <span>Bật / Tắt tính năng trên App Music</span>
+          </h3>
+          <div class="divide-y divide-white/10">
+            <div class="py-2.5 flex items-center justify-between gap-3">
+              <div><div class="text-xs font-medium text-white">Phát nhạc Lossless / FLAC</div><div class="text-[11px] text-white/55">Cho phép chọn chất lượng cao</div></div>
+              <input type="checkbox" id="cfgFeatLossless" class="w-4 h-4 rounded accent-emerald-300 cursor-pointer">
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-3">
+              <div><div class="text-xs font-medium text-white">Tải nhạc nghe offline</div><div class="text-[11px] text-white/55">Lưu bài hát trên thiết bị</div></div>
+              <input type="checkbox" id="cfgFeatOffline" class="w-4 h-4 rounded accent-emerald-300 cursor-pointer">
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-3">
+              <div><div class="text-xs font-medium text-white">Hiển thị lời bài hát (Lyrics)</div><div class="text-[11px] text-white/55">Lời chạy theo thời gian thực</div></div>
+              <input type="checkbox" id="cfgFeatLyrics" class="w-4 h-4 rounded accent-emerald-300 cursor-pointer">
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-3">
+              <div><div class="text-xs font-medium text-white">Cho phép đăng ký mới</div><div class="text-[11px] text-white/55">Mở cổng tạo tài khoản trên app</div></div>
+              <input type="checkbox" id="cfgFeatSignup" class="w-4 h-4 rounded accent-emerald-300 cursor-pointer">
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-3">
+              <div><div class="text-xs font-medium text-white">Quảng cáo (Ads)</div><div class="text-[11px] text-white/55">Hiển thị banner cho gói miễn phí</div></div>
+              <input type="checkbox" id="cfgFeatAds" class="w-4 h-4 rounded accent-amber-300 cursor-pointer">
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Announcement Push to Music App -->
+        <div class="liquid-glass p-5 rounded-3xl space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="megaphone" class="w-4 h-4 text-amber-200"></i>
+              <span>Thông báo đẩy lên App Music</span>
+            </h3>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="cfgAnnEnabled" class="sr-only peer">
+              <div class="w-10 h-5 bg-white/15 border border-white/30 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-400/80"></div>
+            </label>
+          </div>
+          <div>
+            <label for="cfgAnnTitle" class="block text-xs font-medium text-white/80 mb-1.5">Tiêu đề banner</label>
+            <input id="cfgAnnTitle" type="text" placeholder="Sự kiện âm nhạc cuối tuần!" class="glass-input w-full px-3.5 py-2 rounded-2xl text-xs">
+          </div>
+          <div>
+            <label for="cfgAnnBody" class="block text-xs font-medium text-white/80 mb-1.5">Nội dung thông báo</label>
+            <textarea id="cfgAnnBody" rows="3" placeholder="Cập nhật kho nhạc mới chất lượng cao..." class="glass-input w-full px-3.5 py-2 rounded-2xl text-xs resize-none"></textarea>
+          </div>
+          <div>
+            <label for="cfgMaxQuality" class="block text-xs font-medium text-white/80 mb-1.5">Chất lượng stream mặc định</label>
+            <select id="cfgMaxQuality" class="glass-input w-full px-3.5 py-2 rounded-2xl text-xs cursor-pointer">
+              <option value="128kbps">Tiết kiệm (128 kbps)</option>
+              <option value="320kbps">Cao (320 kbps)</option>
+              <option value="lossless">Lossless (FLAC)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- JSON Remote Config Payload for App Music to fetch -->
+      <div class="liquid-glass p-5 rounded-3xl space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="file-json" class="w-4 h-4 text-cyan-200"></i>
+              <span>Dữ liệu API JSON cho App Music (app_config.json)</span>
+            </h3>
+            <p class="text-[11px] text-white/65 mt-0.5">Sao chép hoặc tải tệp JSON này đặt lên server để App Music gọi về tự động áp dụng</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="copyAppConfigBtn" type="button" class="glass-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Sao chép JSON</span>
+            </button>
+            <button id="downloadAppConfigBtn" type="button" class="glass-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Tải app_config.json</span>
+            </button>
+          </div>
+        </div>
+        <pre id="appConfigJsonPreview" class="rounded-2xl bg-black/35 border border-white/15 p-4 text-[11px] text-emerald-100/90 font-mono overflow-x-auto max-h-60"></pre>
+      </div>
+
+      <!-- Artist Quick Manager preserved below -->
+      <div class="liquid-glass p-5 rounded-3xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="mic-2" class="w-4 h-4 text-amber-200"></i>
+              <span>Quản lý hồ sơ nghệ sĩ</span>
+            </h3>
+            <p class="text-[11px] text-white/65 mt-0.5">Thêm, sửa hoặc xác minh nghệ sĩ trong thư viện nhạc</p>
+          </div>
+          <button id="openAddArtistBtn" class="glass-btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+            <span>Thêm nghệ sĩ</span>
+          </button>
+        </div>
+        <div id="artistsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SETTINGS & DATA -->
+    <section id="view-settings" class="view-section hidden space-y-5 fade-in max-w-3xl">
+      <div class="liquid-glass p-5 sm:p-6 rounded-3xl space-y-4">
+        <h2 class="text-base font-semibold text-white text-crisp flex items-center gap-2">
+          <i data-lucide="volume-2" class="w-4 h-4 text-emerald-200"></i>
+          <span>Cài đặt trình phát</span>
+        </h2>
+        <div class="flex items-center justify-between gap-4 py-2.5 border-b border-white/15">
+          <div>
+            <div class="text-sm font-medium text-white">Phát giai điệu mô phỏng (Web Audio API)</div>
+            <div class="text-xs text-white/70 mt-0.5">Tạo âm thanh hợp âm nhẹ nhàng khi nghe thử bài hát mà không cần tệp MP3 ngoài</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="synthToggle" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-white/15 border border-white/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-400/70"></div>
+          </label>
+        </div>
+        <div class="flex items-center justify-between gap-4 py-2">
+          <div>
+            <div class="text-sm font-medium text-white">Tự động lưu trên trình duyệt</div>
+            <div class="text-xs text-white/70 mt-0.5">Mọi thay đổi bài hát, playlist và nghệ sĩ được lưu cục bộ trong localStorage</div>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-emerald-300/20 border border-emerald-200/40 text-emerald-100 font-medium">Đang hoạt động</span>
+        </div>
+      </div>
+
+      <div class="liquid-glass p-5 sm:p-6 rounded-3xl space-y-4">
+        <h2 class="text-base font-semibold text-white text-crisp flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-sky-200"></i>
+          <span>Sao lưu & Quản lý dữ liệu</span>
+        </h2>
+        <p class="text-xs text-white/75 leading-relaxed">
+          Xuất toàn bộ thư viện bài hát, playlist và nghệ sĩ thành tệp JSON để lưu trữ hoặc khôi phục lại bất cứ lúc nào.
+        </p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button id="exportJsonBtn" class="glass-btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Xuất dữ liệu JSON</span>
+          </button>
+          <label class="glass-btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Nhập dữ liệu JSON</span>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
+          </label>
+          <button id="resetDataBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-500/25 hover:bg-rose-500/35 text-rose-100 text-sm font-medium border border-rose-300/40 backdrop-blur-md transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Khôi phục dữ liệu mẫu</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Stack: Liquid Glass Mini-Player + Telegram-Style Liquid Glass Nav Bar -->
+  <div class="fixed bottom-3 left-3 right-3 z-40 pointer-events-none flex flex-col items-center gap-2.5">
+
+    <!-- Compact Transparent Liquid Glass Mini-Player -->
+    <div class="pointer-events-auto w-full max-w-3xl liquid-dock rounded-full px-3 sm:px-4 py-2">
+      <div class="flex items-center gap-2.5 sm:gap-4">
+        <!-- Track Info -->
+        <div class="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-none sm:w-52 lg:w-60">
+          <div id="playerArt" class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400/80 to-cyan-500/80 flex items-center justify-center shrink-0 border border-white/45 shadow-md">
+            <i data-lucide="music" class="w-4 h-4 text-white"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div id="playerTitle" class="text-xs sm:text-sm font-semibold text-white truncate text-crisp">Chưa chọn bài hát</div>
+            <div id="playerArtist" class="text-[11px] text-white/70 truncate">Chọn bài để phát thử</div>
+          </div>
+          <button id="playerFavBtn" class="p-1.5 rounded-full text-white/70 hover:text-pink-300 transition shrink-0" aria-label="Yêu thích">
+            <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Center Progress & Transport -->
+        <div class="hidden sm:flex flex-1 flex-col gap-0.5 min-w-0">
+          <div class="flex items-center gap-2 text-[10px] text-white/75 tabular-nums">
+            <span id="playerCurrentTime" class="w-8 text-right">0:00</span>
+            <input id="playerProgress" type="range" min="0" max="100" value="0" class="flex-1">
+            <span id="playerTotalTime" class="w-8">0:00</span>
+          </div>
+        </div>
+
+        <!-- Transport Buttons -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="playerShuffleBtn" class="hidden md:inline-flex p-1.5 rounded-full text-white/70 hover:text-white transition" title="Phát ngẫu nhiên">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="playerPrevBtn" class="p-1.5 rounded-full text-white/85 hover:text-white transition" title="Bài trước">
+            <i data-lucide="skip-back" class="w-4 h-4"></i>
+          </button>
+          <button id="playerPlayBtn" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 text-zinc-950 hover:scale-105 flex items-center justify-center transition shadow-[0_0_20px_rgba(255,255,255,0.45)]" title="Phát / Tạm dừng">
+            <i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+          </button>
+          <button id="playerNextBtn" class="p-1.5 rounded-full text-white/85 hover:text-white transition" title="Bài tiếp theo">
+            <i data-lucide="skip-forward" class="w-4 h-4"></i>
+          </button>
+          <button id="playerRepeatBtn" class="hidden md:inline-flex p-1.5 rounded-full text-white/70 hover:text-white transition" title="Lặp lại">
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Volume -->
+        <div class="hidden lg:flex items-center gap-1.5 w-24 shrink-0">
+          <button id="playerMuteBtn" class="p-1 rounded-full text-white/80 hover:text-white transition" title="Tắt / Bật tiếng">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+          <input id="playerVolume" type="range" min="0" max="100" value="60" class="w-16">
+        </div>
+      </div>
+    </div>
+
+    <!-- Telegram-Style Floating Liquid Glass Bottom Navigation Bar with Sliding Optical Lens -->
+    <nav id="telegramNavBar" aria-label="Điều hướng chính" class="pointer-events-auto liquid-dock rounded-full p-1.5 w-full max-w-md sm:max-w-lg grid grid-cols-5 items-center relative">
+      <div id="navActiveLens"></div>
+
+      <button data-tab="dashboard" type="button" class="tg-nav-btn active flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform"></i>
+        <span class="text-[10px] sm:text-[11px] font-medium leading-none mt-0.5">Tổng quan</span>
+      </button>
+
+      <button data-tab="tracks" type="button" class="tg-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+        <div class="relative inline-flex items-center justify-center">
+          <i data-lucide="music" class="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform"></i>
+          <span id="sidebarTrackCount" class="tg-badge absolute -top-1.5 -right-3.5 text-[9px] font-bold px-1 rounded-full leading-[13px] min-w-[14px] text-center">0</span>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-medium leading-none mt-0.5">Bài hát</span>
+      </button>
+
+      <button data-tab="playlists" type="button" class="tg-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+        <div class="relative inline-flex items-center justify-center">
+          <i data-lucide="list-music" class="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform"></i>
+          <span id="sidebarPlaylistCount" class="tg-badge absolute -top-1.5 -right-3.5 text-[9px] font-bold px-1 rounded-full leading-[13px] min-w-[14px] text-center">0</span>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-medium leading-none mt-0.5">Playlist</span>
+      </button>
+
+      <button data-tab="tweak" type="button" class="tg-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+        <div class="relative inline-flex items-center justify-center">
+          <i data-lucide="sliders" class="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform"></i>
+          <span id="tweakLockBadge" class="tg-badge absolute -top-1.5 -right-3 text-[9px] font-bold px-1 rounded-full leading-[13px] min-w-[14px] flex items-center justify-center">
+            <i data-lucide="lock" class="w-2.5 h-2.5"></i>
+          </span>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-medium leading-none mt-0.5">Tinh chỉnh</span>
+      </button>
+
+      <button data-tab="settings" type="button" class="tg-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full">
+        <i data-lucide="settings" class="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform"></i>
+        <span class="text-[10px] sm:text-[11px] font-medium leading-none mt-0.5">Cài đặt</span>
+      </button>
+    </nav>
+  </div>
+
+    </div><!-- /#appShell -->
+
+  <!-- MODAL: Add / Edit Track -->
+  <div id="trackModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-md">
+    <div class="liquid-modal w-full max-w-lg rounded-3xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between">
+        <h3 id="trackModalTitle" class="text-base font-semibold text-white">Thêm bài hát mới</h3>
+        <button data-close-modal="trackModal" class="p-1.5 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="trackForm" class="p-5 space-y-4">
+        <input type="hidden" id="trackIdInput">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-white/85 mb-1.5">Tên bài hát *</label>
+            <input id="trackTitleInput" required type="text" placeholder="Ví dụ: Đêm Phố Cổ" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-white/85 mb-1.5">Nghệ sĩ *</label>
+            <input id="trackArtistInput" required list="artistDatalist" type="text" placeholder="Tên nghệ sĩ" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+            <datalist id="artistDatalist"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-white/85 mb-1.5">Album / Single</label>
+            <input id="trackAlbumInput" type="text" placeholder="Single" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-white/85 mb-1.5">Thể loại</label>
+            <select id="trackGenreInput" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+              <option value="V-Pop">V-Pop</option>
+              <option value="Ballad">Ballad</option>
+              <option value="Indie">Indie</option>
+              <option value="Lo-fi">Lo-fi</option>
+              <option value="Rap/Hip-hop">Rap/Hip-hop</option>
+              <option value="EDM">EDM</option>
+              <option value="Acoustic">Acoustic</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-white/85 mb-1.5">Thời lượng (phút:giây) *</label>
+            <input id="trackDurationInput" required type="text" pattern="^[0-9]{1,2}:[0-5][0-9]$" placeholder="3:45" value="3:30" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-white/85 mb-1.5">Lượt nghe</label>
+            <input id="trackPlaysInput" type="number" min="0" value="0" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-white/85 mb-1.5">Trạng thái</label>
+            <select id="trackStatusInput" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+              <option value="published">Đã phát hành</option>
+              <option value="draft">Bản nháp</option>
+              <option value="hidden">Đang ẩn</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="trackModal" class="glass-btn-secondary px-4 py-2 rounded-full text-sm font-medium">Hủy</button>
+          <button type="submit" class="glass-btn-primary px-5 py-2 rounded-full text-sm font-semibold">Lưu bài hát</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Playlist -->
+  <div id="playlistModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-md">
+    <div class="liquid-modal w-full max-w-lg rounded-3xl overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between shrink-0">
+        <h3 id="playlistModalTitle" class="text-base font-semibold text-white">Tạo danh sách phát mới</h3>
+        <button data-close-modal="playlistModal" class="p-1.5 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="playlistForm" class="p-5 space-y-4 overflow-y-auto flex-1">
+        <input type="hidden" id="playlistIdInput">
+        <div>
+          <label class="block text-xs font-medium text-white/85 mb-1.5">Tên danh sách phát *</label>
+          <input id="playlistNameInput" required type="text" placeholder="Ví dụ: Chill Cuối Tuần" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-white/85 mb-1.5">Mô tả ngắn</label>
+          <textarea id="playlistDescInput" rows="2" placeholder="Giai điệu nhẹ nhàng thư giãn..." class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-white/85 mb-2">Chọn bài hát đưa vào Playlist</label>
+          <div id="playlistTrackCheckboxes" class="max-h-48 overflow-y-auto rounded-2xl border border-white/20 bg-white/[0.06] divide-y divide-white/10"></div>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="playlistModal" class="glass-btn-secondary px-4 py-2 rounded-full text-sm font-medium">Hủy</button>
+          <button type="submit" class="glass-btn-primary px-5 py-2 rounded-full text-sm font-semibold">Lưu Playlist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Artist -->
+  <div id="artistModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-md">
+    <div class="liquid-modal w-full max-w-md rounded-3xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between">
+        <h3 id="artistModalTitle" class="text-base font-semibold text-white">Thêm nghệ sĩ mới</h3>
+        <button data-close-modal="artistModal" class="p-1.5 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="artistForm" class="p-5 space-y-4">
+        <input type="hidden" id="artistIdInput">
+        <div>
+          <label class="block text-xs font-medium text-white/85 mb-1.5">Tên nghệ sĩ *</label>
+          <input id="artistNameInput" required type="text" placeholder="Ví dụ: Hà Anh" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-white/85 mb-1.5">Phong cách chính</label>
+          <input id="artistGenreInput" type="text" placeholder="V-Pop, Indie..." value="V-Pop" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-white/85 mb-1.5">Người theo dõi</label>
+          <input id="artistFollowersInput" type="number" min="0" value="12500" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
+        </div>
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input id="artistVerifiedInput" type="checkbox" class="w-4 h-4 rounded accent-emerald-300">
+          <span class="text-sm text-white/90">Tài khoản nghệ sĩ đã xác minh (Tích xanh)</span>
+        </label>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="artistModal" class="glass-btn-secondary px-4 py-2 rounded-full text-sm font-medium">Hủy</button>
+          <button type="submit" class="glass-btn-primary px-5 py-2 rounded-full text-sm font-semibold">Lưu nghệ sĩ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmation Dialog -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-md">
+    <div class="liquid-modal w-full max-w-sm rounded-3xl p-5 fade-in space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-rose-400/25 border border-rose-300/40 text-rose-100 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="text-sm font-semibold text-white">Xác nhận thao tác</h3>
+          <p id="confirmMessage" class="text-xs text-white/75 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="confirmCancelBtn" class="glass-btn-secondary px-3.5 py-2 rounded-full text-xs font-medium">Hủy bỏ</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-full bg-rose-500/75 border border-white/35 text-white text-xs font-semibold backdrop-blur-md shadow-lg">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'harmony_admin_music_state_v1';
+
+      const GRADIENTS = [
+        'from-emerald-400/65 to-cyan-500/65',
+        'from-indigo-400/65 to-purple-500/65',
+        'from-rose-400/65 to-orange-400/65',
+        'from-sky-400/65 to-blue-500/65',
+        'from-amber-300/65 to-orange-500/65',
+        'from-pink-400/65 to-fuchsia-500/65',
+        'from-teal-300/65 to-sky-500/65'
+      ];
+
+      const DEFAULT_DATA = {
+        tracks: [
+          { id: 't1', title: 'Mưa Trên Phố Huế', artist: 'Minh Khôi', album: 'Chiều Tím', genre: 'Ballad', duration: '4:12', plays: 184500, status: 'published', favorite: true, color: 0, createdAt: 1730000100000 },
+          { id: 't2', title: 'Neon Sài Gòn', artist: 'Lan Vy', album: 'Đêm Không Ngủ', genre: 'V-Pop', duration: '3:28', plays: 263400, status: 'published', favorite: true, color: 1, createdAt: 1730000200000 },
+          { id: 't3', title: 'Cà Phê Sáng Mùa Thu', artist: 'Trạm Lo-fi', album: 'Góc Nhỏ 2026', genre: 'Lo-fi', duration: '2:54', plays: 129800, status: 'published', favorite: false, color: 4, createdAt: 1730000300000 },
+          { id: 't4', title: 'Chạy Về Phía Mặt Trời', artist: 'Đức Thịnh', album: 'Thanh Xuân Xanh', genre: 'Indie', duration: '3:45', plays: 97600, status: 'published', favorite: true, color: 3, createdAt: 1730000400000 },
+          { id: 't5', title: 'Nhịp Đập Thành Phố', artist: 'K-Flow', album: 'Underground Vol.2', genre: 'Rap/Hip-hop', duration: '3:16', plays: 148200, status: 'published', favorite: false, color: 2, createdAt: 1730000500000 },
+          { id: 't6', title: 'Bình Minh Trên Cao Nguyên', artist: 'Hải Yến', album: 'Đại Ngàn', genre: 'Acoustic', duration: '4:05', plays: 84200, status: 'published', favorite: false, color: 6, createdAt: 1730000600000 },
+          { id: 't7', title: 'Sóng Điện Tử', artist: 'DJ Nova', album: 'Club Night', genre: 'EDM', duration: '3:39', plays: 215000, status: 'published', favorite: false, color: 5, createdAt: 1730000700000 },
+          { id: 't8', title: 'Bản Nháp Mùa Đông', artist: 'Minh Khôi', album: 'Demo EP', genre: 'Ballad', duration: '3:50', plays: 4200, status: 'draft', favorite: false, color: 1, createdAt: 1730000800000 },
+          { id: 't9', title: 'Gió Biển Nha Trang', artist: 'Lan Vy', album: 'Mùa Hè Rực Rỡ', genre: 'V-Pop', duration: '3:22', plays: 158900, status: 'published', favorite: true, color: 0, createdAt: 1730000900000 },
+          { id: 't10', title: 'Đèn Đường Vàng', artist: 'Đức Thịnh', album: 'Single', genre: 'Indie', duration: '3:58', plays: 1200, status: 'hidden', favorite: false, color: 4, createdAt: 1730001000000 }
+        ],
+        playlists: [
+          { id: 'p1', name: 'Top Thịnh Hành V-Pop', description: 'Những giai điệu được nghe nhiều nhất tuần này trên hệ thống.', trackIds: ['t2', 't7', 't1', 't9'], color: 0 },
+          { id: 'p2', name: 'Góc Học Tập & Làm Việc', description: 'Nhạc Lo-fi, Indie và Acoustic nhẹ nhàng giúp tập trung sâu.', trackIds: ['t3', 't4', 't6'], color: 3 },
+          { id: 'p3', name: 'Năng Lượng Chạy Bộ', description: 'Nhịp điệu sôi động từ EDM và Rap/Hip-hop.', trackIds: ['t7', 't5', 't2'], color: 2 }
+        ],
+        artists: [
+          { id: 'a1', name: 'Minh Khôi', genre: 'Ballad', followers: 145000, verified: true, color: 0 },
+          { id: 'a2', name: 'Lan Vy', genre: 'V-Pop', followers: 280000, verified: true, color: 1 },
+          { id: 'a3', name: 'Trạm Lo-fi', genre: 'Lo-fi', followers: 68000, verified: false, color: 4 },
+          { id: 'a4', name: 'Đức Thịnh', genre: 'Indie', followers: 94000, verified: true, color: 3 },
+          { id: 'a5', name: 'K-Flow', genre: 'Rap/Hip-hop', followers: 112000, verified: true, color: 2 },
+          { id: 'a6', name: 'Hải Yến', genre: 'Acoustic', followers: 52000, verified: false, color: 6 },
+          { id: 'a7', name: 'DJ Nova', genre: 'EDM', followers: 196000, verified: true, color: 5 }
+        ],
+        settings: {
+          synthEnabled: true
+        }
+      };
+
+      const STATUS_META = {
+        published: { label: 'Đã phát hành', cls: 'bg-emerald-300/20 text-emerald-100 border-emerald-200/45' },
+        draft: { label: 'Bản nháp', cls: 'bg-amber-300/20 text-amber-100 border-amber-200/45' },
+        hidden: { label: 'Đang ẩn', cls: 'bg-white/15 text-white/80 border-white/25' }
+      };
+
+      let state = loadState();
+      let currentTab = 'dashboard';
+      let currentTrackId = state.tracks[0]?.id || null;
+      let isPlaying = false;
+      let isShuffle = false;
+      let isRepeat = false;
+      let isMuted = false;
+      let volume = 0.6;
+      let currentTimeSec = 0;
+      let progressTimer = null;
+      let chartRange = 'auto';
+      let playsChart = null;
+      let genreChart = null;
+      let pendingConfirmAction = null;
+
+      let audioCtx = null;
+      let synthStepTimer = null;
+      let synthStep = 0;
+
+      const CHORD_FREQS = {
+        'Ballad': [261.63, 329.63, 392.00, 493.88],
+        'V-Pop': [293.66, 369.99, 440.00, 587.33],
+        'Lo-fi': [220.00, 261.63, 329.63, 392.00],
+        'Indie': [246.94, 329.63, 392.00, 493.88],
+        'Rap/Hip-hop': [196.00, 233.08, 293.66, 392.00],
+        'EDM': [329.63, 392.00, 493.88, 659.25],
+        'Acoustic': [261.63, 329.63, 392.00, 523.25]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.tracks) && Array.isArray(parsed.playlists) && Array.isArray(parsed.artists)) {
+              return {
+                tracks: parsed.tracks,
+                playlists: parsed.playlists,
+                artists: parsed.artists,
+                settings: { synthEnabled: true, ...(parsed.settings || {}) }
+              };
+            }
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function formatNumber(n) { return Number(n || 0).toLocaleString('vi-VN'); }
+
+      function parseDuration(str) {
+        if (!str || typeof str !== 'string') return 180;
+        const parts = str.split(':').map(Number);
+        if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return 180;
+        return Math.max(1, parts[0] * 60 + parts[1]);
+      }
+
+      function formatDuration(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      }
+
+      function getGradient(idx) { return GRADIENTS[Math.abs(Number(idx) || 0) % GRADIENTS.length]; }
+      function uid(prefix) { return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 10000); }
+
+      function showToast(msg, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colorCls = type === 'error'
+          ? 'bg-rose-400/25 border-rose-200/45 text-rose-50'
+          : type === 'info'
+          ? 'bg-white/20 border-white/35 text-white'
+          : 'bg-emerald-400/25 border-emerald-200/45 text-emerald-50';
+        el.className = `pointer-events-auto backdrop-blur-2xl px-4 py-3 rounded-2xl border shadow-2xl text-xs font-medium flex items-center gap-2 fade-in ${colorCls}`;
+        el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+        container.appendChild(el);
+        lucide.createIcons({ nodes: [el] });
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmAction = onConfirm;
+        openModal('confirmModal');
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      // Sliding Liquid Glass Lens inside Telegram Bottom Nav Bar
+      function updateNavLens() {
+        const activeBtn = document.querySelector('.tg-nav-btn.active');
+        const lens = document.getElementById('navActiveLens');
+        const bar = document.getElementById('telegramNavBar');
+        if (!activeBtn || !lens || !bar) return;
+        const barRect = bar.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        const offsetX = btnRect.left - barRect.left - 5;
+        lens.style.width = btnRect.width + 'px';
+        lens.style.transform = `translateX(${offsetX}px)`;
+      }
+      window.addEventListener('resize', updateNavLens);
+
+      // Web Audio API Synth
+      function stopSynth() { if (synthStepTimer) { clearInterval(synthStepTimer); synthStepTimer = null; } }
+      function playSynthNote(freq) {
+        if (!state.settings.synthEnabled || isMuted || volume <= 0) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          const peak = Math.min(0.14, volume * 0.14);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        } catch (e) {}
+      }
+      function startSynth(genre) {
+        stopSynth();
+        const notes = CHORD_FREQS[genre] || CHORD_FREQS['V-Pop'];
+        synthStep = 0;
+        playSynthNote(notes[0]);
+        synthStepTimer = setInterval(() => {
+          if (!isPlaying) return;
+          synthStep = (synthStep + 1) % notes.length;
+          playSynthNote(notes[synthStep]);
+        }, 620);
+      }
+
+      // Player
+      function getCurrentTrack() { return state.tracks.find(t => t.id === currentTrackId) || null; }
+      function stopProgressTimer() { if (progressTimer) { clearInterval(progressTimer); progressTimer = null; } }
+
+      function startPlayback(trackId, restart = true) {
+        const track = state.tracks.find(t => t.id === trackId);
+        if (!track) return;
+        const isSameTrack = currentTrackId === track.id;
+        currentTrackId = track.id;
+        if (restart && !isSameTrack) currentTimeSec = 0;
+        isPlaying = true;
+        stopProgressTimer();
+        const total = parseDuration(track.duration);
+        startSynth(track.genre);
+        progressTimer = setInterval(() => {
+          if (!isPlaying) return;
+          currentTimeSec += 1;
+          if (currentTimeSec >= total) {
+            if (isRepeat) currentTimeSec = 0;
+            else { playNextTrack(); return; }
+          }
+          updatePlayerProgressUI();
+        }, 1000);
+        renderPlayer();
+        renderTracksTable();
+        renderTopTracks();
+      }
+
+      function togglePlayPause() {
+        const track = getCurrentTrack() || state.tracks[0];
+        if (!track) { showToast('Thư viện chưa có bài hát nào để phát', 'info'); return; }
+        if (isPlaying) {
+          isPlaying = false;
+          stopProgressTimer();
+          stopSynth();
+          renderPlayer();
+          renderTracksTable();
+          renderTopTracks();
+        } else {
+          startPlayback(track.id, false);
+        }
+      }
+
+      function playNextTrack() {
+        if (!state.tracks.length) return;
+        if (isShuffle && state.tracks.length > 1) {
+          const candidates = state.tracks.filter(t => t.id !== currentTrackId);
+          startPlayback(candidates[Math.floor(Math.random() * candidates.length)].id, true);
+          return;
+        }
+        const idx = state.tracks.findIndex(t => t.id === currentTrackId);
+        currentTimeSec = 0;
+        startPlayback(state.tracks[idx < 0 ? 0 : (idx + 1) % state.tracks.length].id, true);
+      }
+
+      function playPrevTrack() {
+        if (!state.tracks.length) return;
+        if (currentTimeSec > 3) { currentTimeSec = 0; updatePlayerProgressUI(); return; }
+        const idx = state.tracks.findIndex(t => t.id === currentTrackId);
+        currentTimeSec = 0;
+        startPlayback(state.tracks[idx <= 0 ? state.tracks.length - 1 : idx - 1].id, true);
+      }
+
+      function updatePlayerProgressUI() {
+        const track = getCurrentTrack();
+        const total = track ? parseDuration(track.duration) : 0;
+        const pct = total > 0 ? Math.min(100, Math.round((currentTimeSec / total) * 100)) : 0;
+        document.getElementById('playerCurrentTime').textContent = formatDuration(currentTimeSec);
+        document.getElementById('playerTotalTime').textContent = formatDuration(total);
+        document.getElementById('playerProgress').value = pct;
+      }
+
+      function renderPlayer() {
+        const track = getCurrentTrack();
+        const titleEl = document.getElementById('playerTitle');
+        const artistEl = document.getElementById('playerArtist');
+        const artEl = document.getElementById('playerArt');
+        const playBtn = document.getElementById('playerPlayBtn');
+        const favBtn = document.getElementById('playerFavBtn');
+        const shuffleBtn = document.getElementById('playerShuffleBtn');
+        const repeatBtn = document.getElementById('playerRepeatBtn');
+        const muteBtn = document.getElementById('playerMuteBtn');
+
+        if (track) {
+          titleEl.textContent = track.title;
+          artistEl.textContent = track.artist;
+          artEl.className = `w-9 h-9 rounded-full bg-gradient-to-br ${getGradient(track.color)} flex items-center justify-center shrink-0 border border-white/45 shadow-md`;
+          favBtn.className = `p-1.5 rounded-full transition shrink-0 ${track.favorite ? 'text-pink-300' : 'text-white/70 hover:text-pink-300'}`;
+          favBtn.innerHTML = `<i data-lucide="heart" class="w-3.5 h-3.5 ${track.favorite ? 'fill-current' : ''}"></i>`;
+        } else {
+          titleEl.textContent = 'Chưa chọn bài hát';
+          artistEl.textContent = 'Chọn bài để phát thử';
+          favBtn.className = 'p-1.5 rounded-full text-white/35 shrink-0';
+          favBtn.innerHTML = '<i data-lucide="heart" class="w-3.5 h-3.5"></i>';
+        }
+
+        playBtn.innerHTML = isPlaying
+          ? '<i data-lucide="pause" class="w-4 h-4 fill-current"></i>'
+          : '<i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>';
+        shuffleBtn.className = `hidden md:inline-flex p-1.5 rounded-full transition ${isShuffle ? 'text-emerald-200 bg-white/15' : 'text-white/70 hover:text-white'}`;
+        repeatBtn.className = `hidden md:inline-flex p-1.5 rounded-full transition ${isRepeat ? 'text-emerald-200 bg-white/15' : 'text-white/70 hover:text-white'}`;
+        muteBtn.innerHTML = isMuted || volume === 0
+          ? '<i data-lucide="volume-x" class="w-4 h-4 text-rose-300"></i>'
+          : '<i data-lucide="volume-2" class="w-4 h-4"></i>';
+
+        updatePlayerProgressUI();
+        lucide.createIcons({ nodes: [playBtn, favBtn, muteBtn] });
+      }
+
+      // Render All
+      function renderAll() {
+        updateNavCounts();
+        renderKPIs();
+        renderTopTracks();
+        populateGenreFilter();
+        populateArtistDatalist();
+        renderTracksTable();
+        renderPlaylists();
+        renderArtists();
+        renderCharts();
+        renderPlayer();
+        document.getElementById('synthToggle').checked = !!state.settings.synthEnabled;
+        const badge = document.getElementById('synthStatusBadge');
+        badge.textContent = state.settings.synthEnabled ? 'Bật' : 'Tắt';
+        badge.className = state.settings.synthEnabled ? 'font-semibold text-emerald-200' : 'font-semibold text-white/50';
+        lucide.createIcons();
+        requestAnimationFrame(updateNavLens);
+      }
+
+      function updateNavCounts() {
+        const tc = document.getElementById('sidebarTrackCount');
+        const pc = document.getElementById('sidebarPlaylistCount');
+        if (tc) tc.textContent = state.tracks.length;
+        if (pc) pc.textContent = state.playlists.length;
+      }
+
+      function renderKPIs() {
+        const totalTracks = state.tracks.length;
+        const publishedCount = state.tracks.filter(t => t.status === 'published').length;
+        const totalPlays = state.tracks.reduce((sum, t) => sum + (Number(t.plays) || 0), 0);
+        const totalArtists = state.artists.length;
+        const verifiedArtists = state.artists.filter(a => a.verified).length;
+        const totalPlaylists = state.playlists.length;
+        const favCount = state.tracks.filter(t => t.favorite).length;
+
+        document.getElementById('kpiTracks').textContent = formatNumber(totalTracks);
+        document.getElementById('kpiPublished').textContent = `${publishedCount} đã phát hành`;
+        document.getElementById('kpiPlays').textContent = formatNumber(totalPlays);
+        document.getElementById('kpiArtists').textContent = formatNumber(totalArtists);
+        document.getElementById('kpiVerifiedArtists').textContent = `${verifiedArtists} đã xác minh`;
+        document.getElementById('kpiPlaylists').textContent = formatNumber(totalPlaylists);
+        document.getElementById('kpiFavorites').textContent = `${favCount} bài yêu thích`;
+      }
+
+      function renderCharts() {
+        const totalPlays = state.tracks.reduce((sum, t) => sum + (Number(t.plays) || 0), 0);
+        const baseUnit = Math.max(1000, Math.round(totalPlays / 100));
+        const autoMode = chartRange === 'auto';
+        const effectiveRange = autoMode ? (state.tracks.length >= 8 ? '30' : '7') : chartRange;
+        const labels = effectiveRange === '7' ? ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] : ['Thg 7', 'Thg 8', 'Thg 9', 'Thg 10', 'Thg 11', 'Thg 12'];
+        const series = effectiveRange === '7'
+          ? [12, 16, 14, 19, 24, 31, 28].map(m => m * baseUnit)
+          : [48, 62, 59, 76, 89, 100].map(m => m * baseUnit);
+
+        const lineCtx = document.getElementById('playsLineChart').getContext('2d');
+        const gradient = lineCtx.createLinearGradient(0, 0, 0, 260);
+        gradient.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
+        gradient.addColorStop(0.5, 'rgba(110, 231, 183, 0.16)');
+        gradient.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+        if (playsChart) playsChart.destroy();
+        playsChart = new Chart(lineCtx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Lượt nghe',
+              data: series,
+              borderColor: 'rgba(255, 255, 255, 0.92)',
+              backgroundColor: gradient,
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 4,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: 'rgba(56, 189, 248, 0.9)',
+              pointBorderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.72)',
+                borderColor: 'rgba(255, 255, 255, 0.35)',
+                borderWidth: 1,
+                titleColor: '#ffffff',
+                bodyColor: '#a7f3d0',
+                padding: 10,
+                callbacks: { label: ctx => ' ' + formatNumber(ctx.parsed.y) + ' lượt nghe' }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: 'rgba(255, 255, 255, 0.8)', font: { size: 11 } } },
+              y: {
+                grid: { color: 'rgba(255, 255, 255, 0.14)' },
+                ticks: {
+                  color: 'rgba(255, 255, 255, 0.8)', font: { size: 11 },
+                  callback: val => val >= 1000000 ? (val / 1000000).toFixed(1) + 'M' : val >= 1000 ? Math.round(val / 1000) + 'k' : val
+                }
+              }
+            }
+          }
+        });
+
+        const genreCounts = {};
+        state.tracks.forEach(t => { const g = t.genre || 'Khác'; genreCounts[g] = (genreCounts[g] || 0) + 1; });
+        const genreLabels = Object.keys(genreCounts);
+        const genreValues = Object.values(genreCounts);
+        const genreColors = ['rgba(110,231,183,0.78)', 'rgba(129,140,248,0.78)', 'rgba(253,224,71,0.78)', 'rgba(249,168,212,0.78)', 'rgba(125,211,252,0.78)', 'rgba(216,180,254,0.78)', 'rgba(94,234,212,0.78)'];
+
+        const doughnutCtx = document.getElementById('genreDoughnutChart').getContext('2d');
+        if (genreChart) genreChart.destroy();
+        genreChart = new Chart(doughnutCtx, {
+          type: 'doughnut',
+          data: {
+            labels: genreLabels.length ? genreLabels : ['Trống'],
+            datasets: [{
+              data: genreValues.length ? genreValues : [1],
+              backgroundColor: genreLabels.length ? genreColors.slice(0, genreLabels.length) : ['rgba(255,255,255,0.2)'],
+              borderColor: 'rgba(255, 255, 255, 0.45)',
+              borderWidth: 1.5,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { color: 'rgba(255, 255, 255, 0.9)', boxWidth: 10, boxHeight: 10, usePointStyle: true, padding: 12, font: { size: 11 } }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.72)',
+                borderColor: 'rgba(255, 255, 255, 0.35)',
+                borderWidth: 1,
+                callbacks: { label: ctx => genreLabels.length ? ` ${ctx.label}: ${ctx.parsed} bài hát` : ' Chưa có dữ liệu' }
+              }
+            }
+          }
+        });
+      }
+
+      function renderTopTracks() {
+        const container = document.getElementById('topTracksContainer');
+        const sorted = [...state.tracks].sort((a, b) => (b.plays || 0) - (a.plays || 0)).slice(0, 5);
+        if (!sorted.length) {
+          container.innerHTML = `<div class="p-8 text-center text-xs text-white/65">Chưa có bài hát nào trong thư viện.</div>`;
+          return;
+        }
+        container.innerHTML = sorted.map((t, i) => {
+          const active = currentTrackId === t.id && isPlaying;
+          return `
+            <div class="px-5 py-3 flex items-center gap-3 hover:bg-white/[0.08] transition">
+              <div class="w-6 text-center text-xs font-bold ${i < 3 ? 'text-emerald-200' : 'text-white/60'}">${i + 1}</div>
+              <button data-play-track="${t.id}" class="relative w-10 h-10 rounded-2xl bg-gradient-to-br ${getGradient(t.color)} border border-white/40 flex items-center justify-center shrink-0 group shadow-md">
+                ${active
+                  ? `<div class="flex items-end gap-[2px] h-4"><span class="equalizer-bar"></span><span class="equalizer-bar"></span><span class="equalizer-bar"></span></div>`
+                  : `<i data-lucide="play" class="w-4 h-4 text-white fill-current ml-0.5 group-hover:scale-110 transition"></i>`
+                }
+              </button>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-semibold ${currentTrackId === t.id ? 'text-emerald-200' : 'text-white'} truncate text-crisp">${escapeHtml(t.title)}</div>
+                <div class="text-xs text-white/75 truncate">${escapeHtml(t.artist)} · ${escapeHtml(t.genre)}</div>
+              </div>
+              <div class="hidden sm:block text-xs text-white/80 tabular-nums">${formatNumber(t.plays)} lượt nghe</div>
+              <div class="text-xs text-white/70 tabular-nums w-10 text-right">${escapeHtml(t.duration)}</div>
+              <button data-fav-track="${t.id}" class="p-1.5 rounded-full transition ${t.favorite ? 'text-pink-300' : 'text-white/60 hover:text-pink-300'}" title="Yêu thích">
+                <i data-lucide="heart" class="w-4 h-4 ${t.favorite ? 'fill-current' : ''}"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons({ nodes: [container] });
+      }
+
+      function populateGenreFilter() {
+        const sel = document.getElementById('genreFilter');
+        const current = sel.value || 'all';
+        const genres = [...new Set(state.tracks.map(t => t.genre).filter(Boolean))].sort();
+        sel.innerHTML = `<option value="all">Mọi thể loại</option>` + genres.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+        if (genres.includes(current)) sel.value = current;
+      }
+
+      function populateArtistDatalist() {
+        const dl = document.getElementById('artistDatalist');
+        const names = [...new Set([...state.artists.map(a => a.name), ...state.tracks.map(t => t.artist)])].filter(Boolean).sort();
+        dl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+      }
+
+      function getFilteredTracks() {
+        const q = (document.getElementById('trackSearchInput').value || '').trim().toLowerCase();
+        const g = document.getElementById('genreFilter').value;
+        const st = document.getElementById('statusFilter').value;
+        const sort = document.getElementById('sortFilter').value;
+        let list = state.tracks.filter(t => {
+          if (g !== 'all' && t.genre !== g) return false;
+          if (st !== 'all' && t.status !== st) return false;
+          if (q && !`${t.title} ${t.artist} ${t.album} ${t.genre}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (sort === 'plays_desc') list.sort((a, b) => (b.plays || 0) - (a.plays || 0));
+        else if (sort === 'title_asc') list.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+        else if (sort === 'newest') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        return list;
+      }
+
+      function renderTracksTable() {
+        const tbody = document.getElementById('tracksTableBody');
+        const empty = document.getElementById('tracksEmptyState');
+        const list = getFilteredTracks();
+        if (!list.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+        tbody.innerHTML = list.map(t => {
+          const active = currentTrackId === t.id && isPlaying;
+          const stMeta = STATUS_META[t.status] || STATUS_META.published;
+          return `
+            <tr class="hover:bg-white/[0.08] transition">
+              <td class="py-3 px-4 text-center">
+                <button data-play-track="${t.id}" class="w-8 h-8 rounded-full mx-auto flex items-center justify-center ${active ? 'bg-white/30 text-white border border-white/50' : 'text-white/80 hover:bg-white/20 hover:text-white'} transition" title="Phát thử">
+                  ${active ? `<i data-lucide="pause" class="w-3.5 h-3.5 fill-current"></i>` : `<i data-lucide="play" class="w-3.5 h-3.5 fill-current ml-0.5"></i>`}
+                </button>
+              </td>
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${getGradient(t.color)} border border-white/35 flex items-center justify-center shrink-0 shadow">
+                    <i data-lucide="music" class="w-4 h-4 text-white"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-semibold ${currentTrackId === t.id ? 'text-emerald-200' : 'text-white'} truncate max-w-[200px] text-crisp">${escapeHtml(t.title)}</div>
+                    <div class="text-xs text-white/65 truncate max-w-[200px]">${escapeHtml(t.album || 'Single')}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-white/90">${escapeHtml(t.artist)}</td>
+              <td class="py-3 px-4"><span class="text-xs px-2.5 py-1 rounded-full bg-white/15 text-white border border-white/25">${escapeHtml(t.genre)}</span></td>
+              <td class="py-3 px-4 text-right tabular-nums text-white/90">${formatNumber(t.plays)}</td>
+              <td class="py-3 px-4 text-center tabular-nums text-white/75">${escapeHtml(t.duration)}</td>
+              <td class="py-3 px-4 text-center"><span class="text-xs px-2.5 py-1 rounded-full border ${stMeta.cls} whitespace-nowrap">${stMeta.label}</span></td>
+              <td class="py-3 px-4">
+                <div class="flex items-center justify-end gap-1">
+                  <button data-fav-track="${t.id}" class="p-1.5 rounded-full transition ${t.favorite ? 'text-pink-300' : 'text-white/60 hover:text-pink-300'}" title="Yêu thích">
+                    <i data-lucide="heart" class="w-4 h-4 ${t.favorite ? 'fill-current' : ''}"></i>
+                  </button>
+                  <button data-edit-track="${t.id}" class="p-1.5 rounded-full text-white/75 hover:text-white hover:bg-white/20 transition" title="Chỉnh sửa"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button data-delete-track="${t.id}" class="p-1.5 rounded-full text-white/75 hover:text-rose-200 hover:bg-rose-400/25 transition" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        lucide.createIcons({ nodes: [tbody] });
+      }
+
+      function renderPlaylists() {
+        const grid = document.getElementById('playlistsGrid');
+        if (!state.playlists.length) {
+          grid.innerHTML = `<div class="col-span-full py-12 text-center liquid-glass rounded-3xl text-white/75 text-sm">Chưa có danh sách phát nào.</div>`;
+          return;
+        }
+        grid.innerHTML = state.playlists.map(pl => {
+          const validTracks = pl.trackIds.map(id => state.tracks.find(t => t.id === id)).filter(Boolean);
+          const totalSec = validTracks.reduce((sum, t) => sum + parseDuration(t.duration), 0);
+          return `
+            <div class="liquid-glass liquid-glass-hover rounded-3xl overflow-hidden flex flex-col">
+              <div class="h-32 bg-gradient-to-br ${getGradient(pl.color)} p-4 flex flex-col justify-between relative border-b border-white/20">
+                <div class="relative flex items-start justify-between">
+                  <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/35 text-[11px] font-medium text-white">${validTracks.length} bài hát</span>
+                  <button data-play-playlist="${pl.id}" class="w-9 h-9 rounded-full bg-white/90 text-zinc-950 flex items-center justify-center shadow-lg hover:scale-105 transition" title="Phát playlist">
+                    <i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+                  </button>
+                </div>
+                <div class="relative text-white font-bold text-lg truncate text-crisp">${escapeHtml(pl.name)}</div>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+                <p class="text-xs text-white/80 leading-relaxed line-clamp-2">${escapeHtml(pl.description || 'Chưa có mô tả cho danh sách phát này.')}</p>
+                <div class="flex items-center justify-between pt-3 border-t border-white/15 text-xs text-white/75">
+                  <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>${formatDuration(totalSec)} phút</span>
+                  <div class="flex items-center gap-1">
+                    <button data-edit-playlist="${pl.id}" class="p-1.5 rounded-full hover:bg-white/20 text-white/80 hover:text-white transition" title="Chỉnh sửa"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                    <button data-delete-playlist="${pl.id}" class="p-1.5 rounded-full hover:bg-rose-400/25 text-white/80 hover:text-rose-200 transition" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons({ nodes: [grid] });
+      }
+
+      function renderArtists() {
+        const grid = document.getElementById('artistsGrid');
+        if (!state.artists.length) {
+          grid.innerHTML = `<div class="col-span-full py-12 text-center liquid-glass rounded-3xl text-white/75 text-sm">Chưa có hồ sơ nghệ sĩ nào.</div>`;
+          return;
+        }
+        grid.innerHTML = state.artists.map(a => {
+          const tracks = state.tracks.filter(t => t.artist.toLowerCase() === a.name.toLowerCase());
+          const plays = tracks.reduce((sum, t) => sum + (Number(t.plays) || 0), 0);
+          const initials = a.name.split(' ').filter(Boolean).slice(-2).map(w => w[0].toUpperCase()).join('') || 'NS';
+          return `
+            <div class="liquid-glass liquid-glass-hover p-5 rounded-3xl flex flex-col gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${getGradient(a.color)} border border-white/45 flex items-center justify-center font-bold text-white text-base shrink-0 shadow-lg">
+                    ${escapeHtml(initials)}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-semibold text-white truncate text-crisp">${escapeHtml(a.name)}</span>
+                      ${a.verified ? `<i data-lucide="badge-check" class="w-4 h-4 text-sky-200 shrink-0" title="Đã xác minh"></i>` : ''}
+                    </div>
+                    <div class="text-xs text-white/75 truncate">${escapeHtml(a.genre || 'V-Pop')}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button data-edit-artist="${a.id}" class="p-1.5 rounded-full text-white/75 hover:text-white hover:bg-white/20 transition" title="Chỉnh sửa"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button data-delete-artist="${a.id}" class="p-1.5 rounded-full text-white/75 hover:text-rose-200 hover:bg-rose-400/25 transition" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 text-center">
+                <div><div class="text-sm font-bold text-white text-crisp">${tracks.length}</div><div class="text-[11px] text-white/70">Bài hát</div></div>
+                <div><div class="text-sm font-bold text-white text-crisp">${formatNumber(plays)}</div><div class="text-[11px] text-white/70">Lượt nghe</div></div>
+                <div><div class="text-sm font-bold text-white text-crisp">${formatNumber(a.followers)}</div><div class="text-[11px] text-white/70">Theo dõi</div></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons({ nodes: [grid] });
+      }
+
+      const TAB_META = {
+        dashboard: ['Tổng quan', 'Thống kê lượt nghe, thư viện nhạc và nội dung nổi bật'],
+        tracks: ['Quản lý bài hát', 'Tìm kiếm, lọc, thêm, chỉnh sửa và nghe thử kho nhạc'],
+        playlists: ['Danh sách phát', 'Quản lý playlist nổi bật hiển thị trên ứng dụng'],
+        tweak: ['Tinh chỉnh App', 'Tùy biến giao diện, khúc xạ kính lỏng và cấu hình ứng dụng'],
+        settings: ['Cài đặt & Dữ liệu', 'Tùy chỉnh âm thanh mẫu và sao lưu/khôi phục dữ liệu JSON']
+      };
+
+      let tweakUnlocked = false;
+      const TWEAK_PASSWORD = 'Lê Phạm Gia Phước';
+
+      function updateTweakLockBadge() {
+        const badge = document.getElementById('tweakLockBadge');
+        if (!badge) return;
+        badge.innerHTML = tweakUnlocked
+          ? '<i data-lucide="unlock" class="w-2.5 h-2.5"></i>'
+          : '<i data-lucide="lock" class="w-2.5 h-2.5"></i>';
+        lucide.createIcons({ nodes: [badge] });
+      }
+
+      function switchTab(tab) {
+        if (tab === 'tweak' && !tweakUnlocked) {
+          const inp = document.getElementById('tweakPasswordInput');
+          inp.value = '';
+          inp.type = 'password';
+          document.getElementById('tweakPasswordError').classList.add('hidden');
+          openModal('tweakLockModal');
+          lucide.createIcons({ nodes: [document.getElementById('tweakLockModal')] });
+          setTimeout(() => inp.focus(), 80);
+          return;
+        }
+        currentTab = tab;
+        document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+        const activeView = document.getElementById('view-' + tab);
+        if (activeView) activeView.classList.remove('hidden');
+
+        document.querySelectorAll('.tg-nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        updateNavLens();
+
+        const meta = TAB_META[tab] || TAB_META.dashboard;
+        document.getElementById('pageTitle').textContent = meta[0];
+        document.getElementById('pageSubtitle').textContent = meta[1];
+
+        if (tab === 'dashboard') setTimeout(() => renderCharts(), 50);
+      }
+
+      function openTrackModal(trackId = null) {
+        const isEdit = !!trackId;
+        document.getElementById('trackModalTitle').textContent = isEdit ? 'Chỉnh sửa bài hát' : 'Thêm bài hát mới';
+        if (isEdit) {
+          const t = state.tracks.find(item => item.id === trackId);
+          if (!t) return;
+          document.getElementById('trackIdInput').value = t.id;
+          document.getElementById('trackTitleInput').value = t.title;
+          document.getElementById('trackArtistInput').value = t.artist;
+          document.getElementById('trackAlbumInput').value = t.album || '';
+          document.getElementById('trackGenreInput').value = t.genre;
+          document.getElementById('trackDurationInput').value = t.duration;
+          document.getElementById('trackPlaysInput').value = t.plays || 0;
+          document.getElementById('trackStatusInput').value = t.status;
+        } else {
+          document.getElementById('trackForm').reset();
+          document.getElementById('trackIdInput').value = '';
+          document.getElementById('trackDurationInput').value = '3:30';
+          document.getElementById('trackPlaysInput').value = '0';
+        }
+        openModal('trackModal');
+      }
+
+      function openPlaylistModal(playlistId = null) {
+        const isEdit = !!playlistId;
+        document.getElementById('playlistModalTitle').textContent = isEdit ? 'Chỉnh sửa danh sách phát' : 'Tạo danh sách phát mới';
+        let selectedIds = [];
+        if (isEdit) {
+          const pl = state.playlists.find(item => item.id === playlistId);
+          if (!pl) return;
+          document.getElementById('playlistIdInput').value = pl.id;
+          document.getElementById('playlistNameInput').value = pl.name;
+          document.getElementById('playlistDescInput').value = pl.description || '';
+          selectedIds = pl.trackIds || [];
+        } else {
+          document.getElementById('playlistForm').reset();
+          document.getElementById('playlistIdInput').value = '';
+        }
+        const box = document.getElementById('playlistTrackCheckboxes');
+        box.innerHTML = !state.tracks.length
+          ? `<div class="p-3 text-xs text-white/65">Chưa có bài hát nào để chọn.</div>`
+          : state.tracks.map(t => `
+            <label class="flex items-center gap-3 px-3.5 py-2.5 hover:bg-white/[0.08] cursor-pointer">
+              <input type="checkbox" name="plTrack" value="${t.id}" ${selectedIds.includes(t.id) ? 'checked' : ''} class="w-4 h-4 rounded accent-emerald-300">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-medium text-white truncate">${escapeHtml(t.title)}</div>
+                <div class="text-[11px] text-white/65 truncate">${escapeHtml(t.artist)} · ${escapeHtml(t.duration)}</div>
+              </div>
+            </label>
+          `).join('');
+        openModal('playlistModal');
+      }
+
+      function openArtistModal(artistId = null) {
+        const isEdit = !!artistId;
+        document.getElementById('artistModalTitle').textContent = isEdit ? 'Chỉnh sửa nghệ sĩ' : 'Thêm nghệ sĩ mới';
+        if (isEdit) {
+          const a = state.artists.find(item => item.id === artistId);
+          if (!a) return;
+          document.getElementById('artistIdInput').value = a.id;
+          document.getElementById('artistNameInput').value = a.name;
+          document.getElementById('artistGenreInput').value = a.genre || '';
+          document.getElementById('artistFollowersInput').value = a.followers || 0;
+          document.getElementById('artistVerifiedInput').checked = !!a.verified;
+        } else {
+          document.getElementById('artistForm').reset();
+          document.getElementById('artistIdInput').value = '';
+          document.getElementById('artistGenreInput').value = 'V-Pop';
+          document.getElementById('artistFollowersInput').value = '10000';
+        }
+        openModal('artistModal');
+      }
+
+      // Listeners
+      document.querySelectorAll('.tg-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('goToTracksBtn').addEventListener('click', () => switchTab('tracks'));
+      document.getElementById('globalAddTrackBtn').addEventListener('click', () => openTrackModal());
+      document.getElementById('openAddPlaylistBtn').addEventListener('click', () => openPlaylistModal());
+      document.getElementById('openAddArtistBtn').addEventListener('click', () => openArtistModal());
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => { pendingConfirmAction = null; closeModal('confirmModal'); });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const fn = pendingConfirmAction; pendingConfirmAction = null; closeModal('confirmModal');
+        if (typeof fn === 'function') fn();
+      });
+
+      document.querySelectorAll('.chart-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          chartRange = btn.dataset.range;
+          document.querySelectorAll('.chart-range-btn').forEach(b => {
+            const active = b.dataset.range === chartRange;
+            b.className = active
+              ? 'chart-range-btn px-3 py-1 rounded-full bg-white/25 text-white font-medium border border-white/40 transition'
+              : 'chart-range-btn px-3 py-1 rounded-full text-white/75 hover:text-white transition';
+          });
+          renderCharts();
+        });
+      });
+
+      ['trackSearchInput', 'genreFilter', 'statusFilter', 'sortFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderTracksTable);
+        document.getElementById(id).addEventListener('change', renderTracksTable);
+      });
+
+      document.getElementById('trackForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('trackIdInput').value;
+        const payload = {
+          title: document.getElementById('trackTitleInput').value.trim(),
+          artist: document.getElementById('trackArtistInput').value.trim(),
+          album: document.getElementById('trackAlbumInput').value.trim() || 'Single',
+          genre: document.getElementById('trackGenreInput').value,
+          duration: document.getElementById('trackDurationInput').value.trim(),
+          plays: Math.max(0, parseInt(document.getElementById('trackPlaysInput').value, 10) || 0),
+          status: document.getElementById('trackStatusInput').value
+        };
+        if (id) {
+          const idx = state.tracks.findIndex(t => t.id === id);
+          if (idx >= 0) { state.tracks[idx] = { ...state.tracks[idx], ...payload }; showToast(`Đã cập nhật "${payload.title}"`); }
+        } else {
+          state.tracks.unshift({ id: uid('t'), ...payload, favorite: false, color: state.tracks.length % GRADIENTS.length, createdAt: Date.now() });
+          if (!state.artists.some(a => a.name.toLowerCase() === payload.artist.toLowerCase())) {
+            state.artists.push({ id: uid('a'), name: payload.artist, genre: payload.genre, followers: 0, verified: false, color: state.artists.length % GRADIENTS.length });
+          }
+          showToast(`Đã thêm bài hát "${payload.title}"`);
+        }
+        saveState(); closeModal('trackModal'); renderAll();
+      });
+
+      document.getElementById('playlistForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('playlistIdInput').value;
+        const name = document.getElementById('playlistNameInput').value.trim();
+        const description = document.getElementById('playlistDescInput').value.trim();
+        const trackIds = [...document.querySelectorAll('input[name="plTrack"]:checked')].map(el => el.value);
+        if (id) {
+          const idx = state.playlists.findIndex(p => p.id === id);
+          if (idx >= 0) { state.playlists[idx] = { ...state.playlists[idx], name, description, trackIds }; showToast(`Đã cập nhật playlist "${name}"`); }
+        } else {
+          state.playlists.unshift({ id: uid('p'), name, description, trackIds, color: state.playlists.length % GRADIENTS.length });
+          showToast(`Đã tạo playlist "${name}"`);
+        }
+        saveState(); closeModal('playlistModal'); renderAll();
+      });
+
+      document.getElementById('artistForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('artistIdInput').value;
+        const payload = {
+          name: document.getElementById('artistNameInput').value.trim(),
+          genre: document.getElementById('artistGenreInput').value.trim() || 'V-Pop',
+          followers: Math.max(0, parseInt(document.getElementById('artistFollowersInput').value, 10) || 0),
+          verified: document.getElementById('artistVerifiedInput').checked
+        };
+        if (id) {
+          const idx = state.artists.findIndex(a => a.id === id);
+          if (idx >= 0) { state.artists[idx] = { ...state.artists[idx], ...payload }; showToast(`Đã cập nhật nghệ sĩ "${payload.name}"`); }
+        } else {
+          state.artists.push({ id: uid('a'), ...payload, color: state.artists.length % GRADIENTS.length });
+          showToast(`Đã thêm nghệ sĩ "${payload.name}"`);
+        }
+        saveState(); closeModal('artistModal'); renderAll();
+      });
+
+      document.body.addEventListener('click', e => {
+        const playTrackBtn = e.target.closest('[data-play-track]');
+        if (playTrackBtn) {
+          const tid = playTrackBtn.dataset.playTrack;
+          if (currentTrackId === tid && isPlaying) togglePlayPause();
+          else startPlayback(tid, true);
+          return;
+        }
+        const favBtn = e.target.closest('[data-fav-track]');
+        if (favBtn) {
+          const t = state.tracks.find(item => item.id === favBtn.dataset.favTrack);
+          if (t) { t.favorite = !t.favorite; saveState(); renderAll(); }
+          return;
+        }
+        const editTrackBtn = e.target.closest('[data-edit-track]');
+        if (editTrackBtn) { openTrackModal(editTrackBtn.dataset.editTrack); return; }
+        const delTrackBtn = e.target.closest('[data-delete-track]');
+        if (delTrackBtn) {
+          const tid = delTrackBtn.dataset.deleteTrack;
+          const t = state.tracks.find(item => item.id === tid);
+          if (!t) return;
+          openConfirm('Xóa bài hát?', `Bạn có chắc muốn xóa "${t.title}" khỏi thư viện?`, () => {
+            state.tracks = state.tracks.filter(item => item.id !== tid);
+            state.playlists.forEach(p => { p.trackIds = p.trackIds.filter(id => id !== tid); });
+            if (currentTrackId === tid) { isPlaying = false; stopProgressTimer(); stopSynth(); currentTrackId = state.tracks[0]?.id || null; currentTimeSec = 0; }
+            saveState(); renderAll(); showToast(`Đã xóa "${t.title}"`, 'info');
+          });
+          return;
+        }
+        const playPlBtn = e.target.closest('[data-play-playlist]');
+        if (playPlBtn) {
+          const pl = state.playlists.find(item => item.id === playPlBtn.dataset.playPlaylist);
+          const firstValid = pl?.trackIds.find(id => state.tracks.some(t => t.id === id));
+          if (firstValid) { startPlayback(firstValid, true); showToast(`Đang phát playlist "${pl.name}"`); }
+          else showToast('Playlist này chưa có bài hát nào', 'info');
+          return;
+        }
+        const editPlBtn = e.target.closest('[data-edit-playlist]');
+        if (editPlBtn) { openPlaylistModal(editPlBtn.dataset.editPlaylist); return; }
+        const delPlBtn = e.target.closest('[data-delete-playlist]');
+        if (delPlBtn) {
+          const pid = delPlBtn.dataset.deletePlaylist;
+          const pl = state.playlists.find(item => item.id === pid);
+          if (!pl) return;
+          openConfirm('Xóa danh sách phát?', `Xác nhận xóa playlist "${pl.name}"?`, () => {
+            state.playlists = state.playlists.filter(item => item.id !== pid);
+            saveState(); renderAll(); showToast(`Đã xóa playlist "${pl.name}"`, 'info');
+          });
+          return;
+        }
+        const editArtBtn = e.target.closest('[data-edit-artist]');
+        if (editArtBtn) { openArtistModal(editArtBtn.dataset.editArtist); return; }
+        const delArtBtn = e.target.closest('[data-delete-artist]');
+        if (delArtBtn) {
+          const aid = delArtBtn.dataset.deleteArtist;
+          const a = state.artists.find(item => item.id === aid);
+          if (!a) return;
+          openConfirm('Xóa hồ sơ nghệ sĩ?', `Xác nhận xóa "${a.name}"?`, () => {
+            state.artists = state.artists.filter(item => item.id !== aid);
+            saveState(); renderAll(); showToast(`Đã xóa nghệ sĩ "${a.name}"`, 'info');
+          });
+        }
+      });
+
+      document.getElementById('playerPlayBtn').addEventListener('click', togglePlayPause);
+      document.getElementById('playerNextBtn').addEventListener('click', playNextTrack);
+      document.getElementById('playerPrevBtn').addEventListener('click', playPrevTrack);
+      document.getElementById('playerShuffleBtn').addEventListener('click', () => { isShuffle = !isShuffle; renderPlayer(); });
+      document.getElementById('playerRepeatBtn').addEventListener('click', () => { isRepeat = !isRepeat; renderPlayer(); });
+      document.getElementById('playerFavBtn').addEventListener('click', () => {
+        const t = getCurrentTrack(); if (!t) return; t.favorite = !t.favorite; saveState(); renderAll();
+      });
+      document.getElementById('playerProgress').addEventListener('input', e => {
+        const t = getCurrentTrack(); if (!t) return;
+        currentTimeSec = Math.round((Number(e.target.value) / 100) * parseDuration(t.duration));
+        document.getElementById('playerCurrentTime').textContent = formatDuration(currentTimeSec);
+      });
+      document.getElementById('playerMuteBtn').addEventListener('click', () => { isMuted = !isMuted; renderPlayer(); });
+      document.getElementById('playerVolume').addEventListener('input', e => {
+        volume = Number(e.target.value) / 100; if (volume > 0 && isMuted) isMuted = false; renderPlayer();
+      });
+
+      document.getElementById('synthToggle').addEventListener('change', e => {
+        state.settings.synthEnabled = e.target.checked;
+        if (!state.settings.synthEnabled) stopSynth();
+        else if (isPlaying) { const t = getCurrentTrack(); if (t) startSynth(t.genre); }
+        saveState(); renderAll();
+      });
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'harmony_music_data.json';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('Đã xuất tệp harmony_music_data.json');
+      });
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed.tracks) || !Array.isArray(parsed.playlists) || !Array.isArray(parsed.artists)) throw new Error('Invalid');
+            state = { tracks: parsed.tracks, playlists: parsed.playlists, artists: parsed.artists, settings: { synthEnabled: true, ...(parsed.settings || {}) } };
+            currentTrackId = state.tracks[0]?.id || null; isPlaying = false; stopProgressTimer(); stopSynth();
+            saveState(); renderAll(); showToast('Đã nhập dữ liệu thành công');
+          } catch (err) { showToast('Tệp JSON không đúng định dạng', 'error'); }
+          finally { e.target.value = ''; }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        openConfirm('Khôi phục dữ liệu mẫu?', 'Toàn bộ thay đổi hiện tại sẽ được thay thế bằng dữ liệu mẫu.', () => {
+          state = JSON.parse(JSON.stringify(DEFAULT_DATA)); currentTrackId = state.tracks[0]?.id || null;
+          isPlaying = false; currentTimeSec = 0; stopProgressTimer(); stopSynth();
+          saveState(); renderAll(); showToast('Đã khôi phục dữ liệu mẫu', 'info');
+        });
+      });
+
+      // Auth & Cloudflare Turnstile CAPTCHA (Always required on each visit; only app data persists in localStorage)
+      let captchaVerified = false;
+      let captchaToken = null;
+      let currentOtpCode = null;
+      let otpEmailTarget = '';
+      let otpCooldownTimer = null;
+      let otpCooldownSec = 0;
+
+      function updateAuthButtons() {
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const googleBtn = document.getElementById('googleSignupBtn');
+        const googleHint = document.getElementById('googleCaptchaHint');
+        if (sendOtpBtn) sendOtpBtn.disabled = !captchaVerified || otpCooldownSec > 0;
+        if (googleBtn) {
+          googleBtn.classList.toggle('opacity-60', !captchaVerified);
+        }
+        if (googleHint) {
+          googleHint.textContent = captchaVerified
+            ? 'Đã xác minh CAPTCHA · Bạn có thể đăng ký bằng Google'
+            : 'Cần xác minh CAPTCHA trước khi đăng ký bằng Google';
+          googleHint.className = captchaVerified
+            ? 'text-[11px] text-center text-emerald-200'
+            : 'text-[11px] text-center text-amber-200/85';
+        }
+      }
+
+      function setCaptchaState(ok, label, token = null) {
+        captchaVerified = !!ok;
+        captchaToken = token;
+        const badge = document.getElementById('captchaStatusBadge');
+        if (badge) {
+          badge.textContent = label;
+          badge.className = ok
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-400/25 border border-emerald-200/50 text-emerald-100'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/15 border border-white/25 text-white/80';
+        }
+        updateAuthButtons();
+      }
+
+      function clearOtpCooldown() {
+        if (otpCooldownTimer) {
+          clearInterval(otpCooldownTimer);
+          otpCooldownTimer = null;
+        }
+        otpCooldownSec = 0;
+        const lbl = document.getElementById('sendOtpBtnLabel');
+        if (lbl) lbl.textContent = 'Gửi mã OTP về Gmail';
+        updateAuthButtons();
+      }
+
+      function startOtpCooldown(seconds = 60) {
+        clearOtpCooldown();
+        otpCooldownSec = seconds;
+        const lbl = document.getElementById('sendOtpBtnLabel');
+        if (lbl) lbl.textContent = `Gửi lại mã OTP (${otpCooldownSec}s)`;
+        updateAuthButtons();
+        otpCooldownTimer = setInterval(() => {
+          otpCooldownSec -= 1;
+          if (otpCooldownSec <= 0) {
+            clearOtpCooldown();
+          } else {
+            const labelEl = document.getElementById('sendOtpBtnLabel');
+            if (labelEl) labelEl.textContent = `Gửi lại mã OTP (${otpCooldownSec}s)`;
+          }
+        }, 1000);
+      }
+
+      // Global callbacks required by Cloudflare Turnstile
+      window.onTurnstileSuccess = function (token) {
+        setCaptchaState(true, 'Đã xác minh', token);
+        const errText = document.getElementById('turnstileErrorText');
+        if (errText) errText.classList.add('hidden');
+      };
+      window.onTurnstileExpired = function () {
+        setCaptchaState(false, 'Đã hết hạn', null);
+      };
+      window.onTurnstileError = function () {
+        setCaptchaState(false, 'Lỗi xác minh', null);
+        const errText = document.getElementById('turnstileErrorText');
+        if (errText) errText.classList.remove('hidden');
+      };
+
+      function enterApp(email) {
+        // Deliberately do NOT store auth session in localStorage so every fresh visit requires CAPTCHA again.
+        // App data (tracks, playlists, artists, settings) remains persisted in localStorage.
+        document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('openGeminiSupportBtn').classList.add('hidden');
+        const shell = document.getElementById('appShell');
+        shell.classList.remove('hidden');
+        shell.classList.add('flex');
+        const emailLabel = document.getElementById('userEmailLabel');
+        if (emailLabel) emailLabel.textContent = email;
+        clearOtpCooldown();
+        renderAll();
+        setTimeout(() => {
+          updateNavLens();
+          renderCharts();
+        }, 80);
+        showToast(`Đăng ký thành công (${email})`);
+      }
+
+      function showLoginScreen() {
+        tweakUnlocked = false;
+        updateTweakLockBadge();
+        isPlaying = false;
+        stopProgressTimer();
+        stopSynth();
+        clearOtpCooldown();
+        currentOtpCode = null;
+        otpEmailTarget = '';
+        document.getElementById('otpSection').classList.add('hidden');
+        document.getElementById('otpInput').value = '';
+        document.getElementById('otpError').classList.add('hidden');
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('flex');
+        document.getElementById('loginScreen').classList.remove('hidden'); document.getElementById('openGeminiSupportBtn').classList.remove('hidden');
+
+        setCaptchaState(false, 'Chờ xác minh', null);
+        if (window.turnstile && typeof window.turnstile.reset === 'function') {
+          try { window.turnstile.reset(); } catch (e) {}
+        }
+        lucide.createIcons();
+      }
+
+      document.getElementById('sendOtpBtn').addEventListener('click', () => {
+        const email = document.getElementById('loginEmailInput').value.trim().toLowerCase();
+        const errEl = document.getElementById('loginEmailError');
+        if (!/^[a-z0-9._%+-]+@gmail\.com$/i.test(email)) {
+          errEl.classList.remove('hidden');
+          showToast('Vui lòng nhập Gmail hợp lệ trước khi gửi OTP', 'error');
+          return;
+        }
+        errEl.classList.add('hidden');
+        if (!captchaVerified) {
+          showToast('Vui lòng xác minh CAPTCHA trước khi gửi mã OTP', 'error');
+          return;
+        }
+        currentOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+        otpEmailTarget = email;
+        document.getElementById('otpInput').value = '';
+        document.getElementById('otpError').classList.add('hidden');
+        document.getElementById('otpSection').classList.remove('hidden');
+        lucide.createIcons({ nodes: [document.getElementById('otpSection')] });
+        startOtpCooldown(60);
+        showToast(`Đã gửi yêu cầu mã OTP tới ${email}`, 'info');
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmailInput').value.trim().toLowerCase();
+        const errEl = document.getElementById('loginEmailError');
+        const otpErr = document.getElementById('otpError');
+        if (!/^[a-z0-9._%+-]+@gmail\.com$/i.test(email)) {
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        if (!captchaVerified) {
+          showToast('Vui lòng hoàn thành xác thực CAPTCHA', 'error');
+          return;
+        }
+        if (!currentOtpCode || email !== otpEmailTarget) {
+          showToast('Vui lòng bấm "Gửi mã OTP về Gmail" trước', 'error');
+          return;
+        }
+        const entered = document.getElementById('otpInput').value.trim();
+        if (entered !== currentOtpCode) {
+          otpErr.classList.remove('hidden');
+          return;
+        }
+        otpErr.classList.add('hidden');
+        enterApp(email);
+      });
+
+      document.getElementById('loginEmailInput').addEventListener('input', () => {
+        document.getElementById('loginEmailError').classList.add('hidden');
+      });
+      document.getElementById('otpInput').addEventListener('input', () => {
+        document.getElementById('otpError').classList.add('hidden');
+      });
+
+      // Google signup button ALSO enforces CAPTCHA verification first
+      document.getElementById('googleSignupBtn').addEventListener('click', () => {
+        if (!captchaVerified) {
+          showToast('Vui lòng xác minh CAPTCHA trước khi đăng ký bằng Google', 'error');
+          return;
+        }
+        openModal('googlePickerModal');
+      });
+
+      document.getElementById('googleQuickForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!captchaVerified) {
+          closeModal('googlePickerModal');
+          showToast('Phiên CAPTCHA chưa được xác minh', 'error');
+          return;
+        }
+        const email = document.getElementById('googleQuickEmail').value.trim().toLowerCase();
+        if (!email || !email.includes('@')) {
+          showToast('Vui lòng nhập địa chỉ Gmail hợp lệ', 'error');
+          return;
+        }
+        closeModal('googlePickerModal');
+        enterApp(email);
+      });
+
+      // App Tweaks Password Lock & Live Controls
+      document.getElementById('toggleTweakPwdBtn').addEventListener('click', () => {
+        const input = document.getElementById('tweakPasswordInput');
+        const btn = document.getElementById('toggleTweakPwdBtn');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        lucide.createIcons({ nodes: [btn] });
+      });
+
+      document.getElementById('tweakPasswordInput').addEventListener('input', () => {
+        document.getElementById('tweakPasswordError').classList.add('hidden');
+      });
+
+      document.getElementById('tweakLockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('tweakPasswordInput');
+        const err = document.getElementById('tweakPasswordError');
+        if (input.value.trim() !== TWEAK_PASSWORD) {
+          err.classList.remove('hidden');
+          input.select();
+          return;
+        }
+        err.classList.add('hidden');
+        tweakUnlocked = true;
+        updateTweakLockBadge();
+        closeModal('tweakLockModal');
+        switchTab('tweak');
+        showToast('Đã mở khóa mục Tinh chỉnh App');
+      });
+
+      document.getElementById('lockTweakTabBtn').addEventListener('click', () => {
+        tweakUnlocked = false;
+        updateTweakLockBadge();
+        switchTab('dashboard');
+        showToast('Đã khóa lại mục Tinh chỉnh App', 'info');
+      });
+
+      // Music App Remote Config (Server -> App)
+      const APP_CONFIG_KEY = 'harmony_music_app_remote_config_v1';
+      const DEFAULT_APP_CONFIG = {
+        maintenance: { enabled: false, message: 'Hệ thống đang nâng cấp máy chủ, vui lòng quay lại sau ít phút.' },
+        version: { latest: '2.4.0', minSupported: '2.0.0', forceUpdate: false, updateUrl: 'https://example.com/update' },
+        features: { losslessStreaming: true, offlineDownload: true, realtimeLyrics: true, allowSignup: true, showAds: false },
+        streaming: { defaultQuality: '320kbps' },
+        announcement: { enabled: false, title: 'Kho nhạc mới cập nhật', body: 'Thưởng thức các bản phối chất lượng cao mới nhất tuần này!' },
+        updatedAt: new Date().toISOString()
+      };
+
+      function loadAppConfig() {
+        try {
+          const raw = localStorage.getItem(APP_CONFIG_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              maintenance: { ...DEFAULT_APP_CONFIG.maintenance, ...(p.maintenance || {}) },
+              version: { ...DEFAULT_APP_CONFIG.version, ...(p.version || {}) },
+              features: { ...DEFAULT_APP_CONFIG.features, ...(p.features || {}) },
+              streaming: { ...DEFAULT_APP_CONFIG.streaming, ...(p.streaming || {}) },
+              announcement: { ...DEFAULT_APP_CONFIG.announcement, ...(p.announcement || {}) },
+              updatedAt: p.updatedAt || new Date().toISOString()
+            };
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+      }
+
+      let appConfig = loadAppConfig();
+
+      function syncAppConfigUI() {
+        document.getElementById('cfgMaintenanceMode').checked = !!appConfig.maintenance.enabled;
+        document.getElementById('cfgMaintenanceMsg').value = appConfig.maintenance.message || '';
+        document.getElementById('cfgLatestVersion').value = appConfig.version.latest || '1.0.0';
+        document.getElementById('cfgMinVersion').value = appConfig.version.minSupported || '1.0.0';
+        document.getElementById('cfgUpdateUrl').value = appConfig.version.updateUrl || '';
+        document.getElementById('cfgForceUpdate').checked = !!appConfig.version.forceUpdate;
+        document.getElementById('cfgFeatLossless').checked = !!appConfig.features.losslessStreaming;
+        document.getElementById('cfgFeatOffline').checked = !!appConfig.features.offlineDownload;
+        document.getElementById('cfgFeatLyrics').checked = !!appConfig.features.realtimeLyrics;
+        document.getElementById('cfgFeatSignup').checked = !!appConfig.features.allowSignup;
+        document.getElementById('cfgFeatAds').checked = !!appConfig.features.showAds;
+        document.getElementById('cfgAnnEnabled').checked = !!appConfig.announcement.enabled;
+        document.getElementById('cfgAnnTitle').value = appConfig.announcement.title || '';
+        document.getElementById('cfgAnnBody').value = appConfig.announcement.body || '';
+        document.getElementById('cfgMaxQuality').value = appConfig.streaming.defaultQuality || '320kbps';
+
+        const pill = document.getElementById('serverStatusPill');
+        if (pill) {
+          if (appConfig.maintenance.enabled) {
+            pill.textContent = 'Đang bảo trì';
+            pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-400/25 border border-rose-200/45 text-rose-100';
+          } else {
+            pill.textContent = 'Đang hoạt động';
+            pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-400/20 border border-emerald-200/40 text-emerald-100';
+          }
+        }
+        const preview = document.getElementById('appConfigJsonPreview');
+        if (preview) preview.textContent = JSON.stringify(appConfig, null, 2);
+      }
+
+      function readAppConfigFromUI() {
+        appConfig = {
+          maintenance: {
+            enabled: document.getElementById('cfgMaintenanceMode').checked,
+            message: document.getElementById('cfgMaintenanceMsg').value.trim()
+          },
+          version: {
+            latest: document.getElementById('cfgLatestVersion').value.trim() || '1.0.0',
+            minSupported: document.getElementById('cfgMinVersion').value.trim() || '1.0.0',
+            forceUpdate: document.getElementById('cfgForceUpdate').checked,
+            updateUrl: document.getElementById('cfgUpdateUrl').value.trim()
+          },
+          features: {
+            losslessStreaming: document.getElementById('cfgFeatLossless').checked,
+            offlineDownload: document.getElementById('cfgFeatOffline').checked,
+            realtimeLyrics: document.getElementById('cfgFeatLyrics').checked,
+            allowSignup: document.getElementById('cfgFeatSignup').checked,
+            showAds: document.getElementById('cfgFeatAds').checked
+          },
+          streaming: {
+            defaultQuality: document.getElementById('cfgMaxQuality').value
+          },
+          announcement: {
+            enabled: document.getElementById('cfgAnnEnabled').checked,
+            title: document.getElementById('cfgAnnTitle').value.trim(),
+            body: document.getElementById('cfgAnnBody').value.trim()
+          },
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      const CFG_INPUT_IDS = [
+        'cfgMaintenanceMode', 'cfgMaintenanceMsg', 'cfgLatestVersion', 'cfgMinVersion', 'cfgUpdateUrl', 'cfgForceUpdate',
+        'cfgFeatLossless', 'cfgFeatOffline', 'cfgFeatLyrics', 'cfgFeatSignup', 'cfgFeatAds',
+        'cfgAnnEnabled', 'cfgAnnTitle', 'cfgAnnBody', 'cfgMaxQuality'
+      ];
+      CFG_INPUT_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => { readAppConfigFromUI(); syncAppConfigUI(); });
+          el.addEventListener('change', () => { readAppConfigFromUI(); syncAppConfigUI(); });
+        }
+      });
+
+      document.getElementById('saveAppConfigBtn').addEventListener('click', () => {
+        readAppConfigFromUI();
+        try { localStorage.setItem(APP_CONFIG_KEY, JSON.stringify(appConfig)); } catch (e) {}
+        syncAppConfigUI();
+        showToast('Đã lưu cấu hình Server cho App Music');
+      });
+
+      document.getElementById('copyAppConfigBtn').addEventListener('click', () => {
+        readAppConfigFromUI();
+        const text = JSON.stringify(appConfig, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép JSON cấu hình')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Đã sao chép JSON cấu hình'); } catch (e) { showToast('Không thể sao chép tự động', 'error'); }
+        ta.remove();
+      }
+
+      document.getElementById('downloadAppConfigBtn').addEventListener('click', () => {
+        readAppConfigFromUI();
+        const blob = new Blob([JSON.stringify(appConfig, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'app_config.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Đã tải tệp app_config.json');
+      });
+
+      syncAppConfigUI();
+
+            // SERVER Admin Quick Login
+      const SERVER_ADMIN_PASSWORD = 'Gia phước VIP';
+
+      document.getElementById('openAdminModalBtn').addEventListener('click', () => {
+        const input = document.getElementById('adminPasswordInput');
+        input.value = '';
+        input.type = 'password';
+        document.getElementById('adminPasswordError').classList.add('hidden');
+        openModal('adminLoginModal');
+        lucide.createIcons({ nodes: [document.getElementById('adminLoginModal')] });
+        setTimeout(() => input.focus(), 80);
+      });
+
+      document.getElementById('toggleAdminPwdBtn').addEventListener('click', () => {
+        const input = document.getElementById('adminPasswordInput');
+        const btn = document.getElementById('toggleAdminPwdBtn');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        lucide.createIcons({ nodes: [btn] });
+      });
+
+      document.getElementById('adminPasswordInput').addEventListener('input', () => {
+        document.getElementById('adminPasswordError').classList.add('hidden');
+      });
+
+      document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('adminPasswordInput');
+        const err = document.getElementById('adminPasswordError');
+        if (input.value.trim() !== SERVER_ADMIN_PASSWORD) {
+          err.classList.remove('hidden');
+          input.select();
+          return;
+        }
+        err.classList.add('hidden');
+        closeModal('adminLoginModal');
+        enterApp('SERVER Admin');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        openConfirm('Đăng xuất?', 'Bạn có muốn thoát ra màn hình đăng ký? Dữ liệu thư viện nhạc vẫn được lưu giữ.', () => {
+          showLoginScreen();
+          showToast('Đã đăng xuất', 'info');
+        });
+      });
+
+      // Google Gemini AI Registration Support Page (Gemini 3+ Free Model Auto-Selector)
+      const BACKEND_API_URL = ''; // Dán link Google Apps Script Web App (/exec) vào đây khi đã triển khai
+      let geminiWelcomeShown = false;
+      const FREE_GEMINI_MODELS = [
+        'gemini-3.8-flash',
+        'gemini-3.6-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-3.1-flash-lite'
+      ];
+
+      function formatTimeNow() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function updateActiveModelBadge() {}
+
+      function appendGeminiBubble(role, text, note = '', imageDataUrl = '') {
+        const box = document.getElementById('geminiChatMessages');
+        if (!box) return;
+        const wrap = document.createElement('div');
+        const isUser = role === 'user';
+        wrap.className = `flex items-end gap-2.5 ${isUser ? 'justify-end' : 'justify-start'} fade-in`;
+
+        const avatar = isUser
+          ? ''
+          : `<div class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/45 flex items-center justify-center shrink-0 mb-1 shadow">
+               <i data-lucide="headset" class="w-3.5 h-3.5 text-white"></i>
+             </div>`;
+
+        const bubbleCls = isUser
+          ? 'bg-gradient-to-br from-emerald-400/35 to-cyan-400/35 border border-white/40 text-white rounded-3xl rounded-br-md shadow-lg'
+          : 'bg-white/10 border border-white/20 text-white/95 rounded-3xl rounded-bl-md shadow-md';
+
+        const safeText = escapeHtml(text)
+          .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-white">$1</strong>')
+          .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-white/15 text-[11px] font-mono text-emerald-100">$1</code>');
+        const imgHtml = imageDataUrl ? `<img src="${imageDataUrl}" alt="Ảnh người dùng gửi" class="mb-2 rounded-2xl max-h-56 w-auto max-w-full border border-white/25 object-contain">` : '';
+        wrap.innerHTML = `${avatar}<div class="max-w-[82%] px-4 py-3 text-xs sm:text-sm leading-relaxed whitespace-pre-line ${bubbleCls}">${imgHtml}${safeText}<div class="mt-1.5 flex items-center justify-between gap-3 text-[10px] text-white/50"><span>${escapeHtml(note)}</span><span>${formatTimeNow()}</span></div></div>`;
+        box.appendChild(wrap);
+        if (!isUser) lucide.createIcons({ nodes: [wrap] });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function getBuiltInRegistrationHelp(query) {
+        const q = query.toLowerCase();
+        if (q.includes('captcha') || q.includes('turnstile') || q.includes('máy') || q.includes('robot')) {
+          return 'Hướng dẫn khắc phục lỗi CAPTCHA Cloudflare Turnstile:\n1. Đảm bảo trang web được mở trên tên miền (hostname) đã đăng ký với Site Key 0x4AAAAAAG6YgreWsRKfnld3 trên Cloudflare Dashboard.\n2. Tạm tắt trình chặn quảng cáo, tiện ích mở rộng chặn script hoặc VPN nếu khung xác minh không hiển thị.\n3. Làm mới trang để Cloudflare cấp lại phiên xác minh mới.';
+        }
+        if (q.includes('otp') || q.includes('mã') || q.includes('gửi')) {
+          return 'Hướng dẫn xử lý lỗi mã OTP Gmail:\n1. Kiểm tra đã nhập đúng định dạng @gmail.com chưa.\n2. Hoàn thành xác minh CAPTCHA phía trên để mở khóa nút "Gửi mã OTP về Gmail".\n3. Chờ hết bộ đếm ngược 60 giây trước khi bấm gửi lại mã.\n4. Để gửi email OTP thật về hộp thư Gmail, cần kết nối thêm máy chủ gửi mail (SMTP / backend API).';
+        }
+        if (q.includes('google') || q.includes('khóa') || q.includes('mờ')) {
+          return 'Nút "Đăng ký bằng tài khoản Google" bị khóa mờ vì trang bắt buộc hoàn tất xác minh CAPTCHA trước khi đăng ký. Ngay khi Turnstile xác minh xong, nút Google sẽ sáng lên để bạn tiếp tục.';
+        }
+        if (q.includes('gmail') || q.includes('email') || q.includes('hợp lệ')) {
+          return 'Hệ thống yêu cầu địa chỉ email kết thúc bằng "@gmail.com" và không chứa dấu cách thừa (ví dụ: tenban@gmail.com). Hãy kiểm tra lại chính tả và thử lại.';
+        }
+        return 'Xin lỗi mình không giúp được bạn vui lòng liên hệ Gmail: bubuvo764@gmail.com của Admin web để được hỗ trợ tốt hơn.';
+      }
+
+      async function callSupportBackend(userText, imageObj = null) {
+        if (!BACKEND_API_URL) throw new Error('BACKEND_NOT_CONFIGURED');
+        const res = await fetch(BACKEND_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'support_chat',
+            message: userText,
+            lang: window.__HARMONY_LANG || 'vi',
+            image: imageObj ? { mimeType: imageObj.mimeType, base64: imageObj.base64 } : null
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data || !data.ok || !data.reply) throw new Error('EMPTY_REPLY');
+        return { reply: String(data.reply).trim(), model: data.model || 'Gemini 3+' };
+      }
+
+      async function askGeminiAssistant(userText, imageObj = null) {
+        appendGeminiBubble('user', userText, '', imageObj ? imageObj.dataUrl : '');
+        const sendBtn = document.getElementById('geminiSendBtn');
+        sendBtn.disabled = true;
+
+        const typingId = 'geminiTyping_' + Date.now();
+        const box = document.getElementById('geminiChatMessages');
+        const typingEl = document.createElement('div');
+        typingEl.id = typingId;
+        typingEl.className = 'flex items-center gap-2.5 justify-start fade-in';
+        typingEl.innerHTML = `<div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/20 text-xs text-white/75">Đang xử lý...</div>`;
+        box.appendChild(typingEl);
+        box.scrollTop = box.scrollHeight;
+
+        const removeTyping = () => {
+          const el = document.getElementById(typingId);
+          if (el) el.remove();
+        };
+
+        if (BACKEND_API_URL) {
+          try {
+            const { reply, model } = await callSupportBackend(userText, imageObj);
+            removeTyping();
+            appendGeminiBubble('assistant', reply, `Model: ${model}`);
+            sendBtn.disabled = false;
+            return;
+          } catch (err) {
+            // Fall back to built-in FAQ if backend is unreachable
+          }
+        }
+
+        setTimeout(() => {
+          removeTyping();
+          appendGeminiBubble('assistant', getBuiltInRegistrationHelp(userText), 'Trợ lý hỗ trợ nhanh');
+          sendBtn.disabled = false;
+        }, 320);
+      }
+
+      document.getElementById('openGeminiSupportBtn').addEventListener('click', () => {
+        document.body.classList.add('gemini-open');
+        document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('openGeminiSupportBtn').classList.add('hidden');
+        const page = document.getElementById('geminiSupportPage');
+        page.classList.remove('hidden');
+        page.classList.add('flex');
+        if (!geminiWelcomeShown) {
+          geminiWelcomeShown = true;
+          appendGeminiBubble('assistant', 'Xin chào! Mình là bộ phận hỗ trợ đăng ký của HarmonyAdmin. Bạn đang gặp lỗi với CAPTCHA, mã OTP, Gmail hay nút Google? Hãy chọn gợi ý nhanh ở trên hoặc mô tả vấn đề để mình hỗ trợ nhé!', 'Sẵn sàng hỗ trợ');
+        }
+        lucide.createIcons({ nodes: [page] });
+      });
+
+      document.getElementById('backToRegisterBtn').addEventListener('click', () => {
+        document.body.classList.remove('gemini-open');
+        const page = document.getElementById('geminiSupportPage');
+        page.classList.add('hidden');
+        page.classList.remove('flex');
+        document.getElementById('loginScreen').classList.remove('hidden'); document.getElementById('openGeminiSupportBtn').classList.remove('hidden');
+      });
+
+      document.getElementById('clearGeminiChatBtn').addEventListener('click', () => {
+        document.getElementById('geminiChatMessages').innerHTML = '';
+        geminiWelcomeShown = true;
+        appendGeminiBubble('assistant', 'Đã làm mới cuộc trò chuyện. Bạn cần mình hỗ trợ lỗi đăng ký nào?', 'Sẵn sàng hỗ trợ');
+      });
+
+      document.querySelectorAll('[data-gemini-prompt]').forEach(btn => {
+        btn.addEventListener('click', () => askGeminiAssistant(btn.dataset.geminiPrompt));
+      });
+
+      let pendingSupportImage = null;
+
+      function clearPendingSupportImage() {
+        pendingSupportImage = null;
+        const bar = document.getElementById('geminiImagePreviewBar');
+        const inp = document.getElementById('geminiImageInput');
+        if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+        if (inp) inp.value = '';
+      }
+
+      document.getElementById('geminiImageInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Vui lòng chọn tệp hình ảnh hợp lệ', 'error');
+          e.target.value = '';
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          showToast('Ảnh quá lớn (tối đa 5MB)', 'error');
+          e.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+          pendingSupportImage = { mimeType: file.type, base64, dataUrl, name: file.name };
+          document.getElementById('geminiImagePreviewThumb').src = dataUrl;
+          document.getElementById('geminiImagePreviewName').textContent = file.name;
+          const bar = document.getElementById('geminiImagePreviewBar');
+          bar.classList.remove('hidden');
+          bar.classList.add('flex');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('removeGeminiImageBtn').addEventListener('click', clearPendingSupportImage);
+
+      document.getElementById('geminiChatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('geminiChatInput');
+        const rawText = input.value.trim();
+        if (!rawText && !pendingSupportImage) return;
+        const imgToSend = pendingSupportImage;
+        const finalText = rawText || 'Hãy xem ảnh chụp màn hình lỗi đăng ký này và hướng dẫn mình cách khắc phục.';
+        input.value = '';
+        clearPendingSupportImage();
+        askGeminiAssistant(finalText, imgToSend);
+      });
+
+      // Init: ALWAYS show Registration + CAPTCHA screen on every page load
+      try { localStorage.removeItem('harmony_admin_auth_session_v1'); } catch (e) {}
+      document.getElementById('loginScreen').classList.remove('hidden'); document.getElementById('openGeminiSupportBtn').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      updateAuthButtons();
+      lucide.createIcons();
+
+      // ============================================================
+      // SILENT BACKGROUND IP-BASED AUTO-LANGUAGE ENGINE (No UI shown)
+      // Automatically detects country via IP and translates interface
+      // (e.g. VN -> vi, CN/TW/HK/MO/SG -> zh, US/GB/... -> en, JP -> ja, KR -> ko)
+      // ============================================================
+      (function initSilentIpLanguage() {
+        window.__HARMONY_LANG = 'vi';
+
+        const COUNTRY_TO_LANG = {
+          VN: 'vi',
+          CN: 'zh', TW: 'zh', HK: 'zh', MO: 'zh', SG: 'zh',
+          US: 'en', GB: 'en', AU: 'en', CA: 'en', NZ: 'en', IE: 'en',
+          JP: 'ja',
+          KR: 'ko'
+        };
+
+        const I18N_DICT = {
+          zh: {
+            'HarmonyAdmin — Quản lý App Music (iOS 27 Liquid Glass)': 'HarmonyAdmin — 音乐应用管理 (iOS 27 Liquid Glass)',
+            'Đăng ký HarmonyAdmin': '注册 HarmonyAdmin',
+            'Xác minh CAPTCHA mỗi lần vào web · Dữ liệu vẫn được giữ lại': '每次访问均需验证 CAPTCHA · 数据仍会保留',
+            'Đăng ký bằng tài khoản Google': '使用 Google 账号注册',
+            'Cần xác minh CAPTCHA trước khi đăng ký bằng Google': '使用 Google 注册前请先完成 CAPTCHA 验证',
+            'Hoặc đăng ký bằng Gmail': '或使用 Gmail 注册',
+            'Địa chỉ Gmail *': 'Gmail 地址 *',
+            'Xác thực bảo mật (CAPTCHA)': '安全验证 (CAPTCHA)',
+            'Gửi mã OTP về Gmail': '发送 OTP 验证码至 Gmail',
+            'Nhập mã OTP (6 số) *': '输入 OTP 验证码（6位）*',
+            'Nhập 6 chữ số OTP': '输入 6 位 OTP 验证码',
+            'Xác nhận mã OTP & Đăng ký vào web': '确认 OTP 并注册进入',
+            'Vào nhanh Admin (SERVER)': '管理员快速入口 (SERVER)',
+            'Truy cập SERVER Admin': '访问 SERVER 管理员',
+            'Mật khẩu Admin *': '管理员密码 *',
+            'Nhập mật khẩu SERVER Admin...': '输入 SERVER 管理员密码...',
+            'Mật khẩu Admin không chính xác.': '管理员密码不正确。',
+            'Vào Admin': '进入管理',
+            'Bộ phận hỗ trợ': '客服支持',
+            'Hỗ trợ đăng ký · HarmonyAdmin': '注册支持 · HarmonyAdmin',
+            'Chẩn đoán lỗi đăng ký, Turnstile CAPTCHA, OTP Gmail & tài khoản Google': '诊断注册、Turnstile CAPTCHA、Gmail OTP 与 Google 账号问题',
+            'Quay lại trang đăng ký': '返回注册页面',
+            'Xóa chat': '清空对话',
+            'Lỗi CAPTCHA Turnstile': 'Turnstile CAPTCHA 错误',
+            'Lỗi mã OTP Gmail': 'Gmail OTP 验证码错误',
+            'Nút Google bị khóa': 'Google 按钮被锁定',
+            'Lỗi định dạng Gmail': 'Gmail 格式错误',
+            'Mô tả lỗi hoặc gửi ảnh chụp màn hình...': '描述错误或发送截图...',
+            'Gửi ảnh chụp lỗi': '发送错误截图',
+            'Gửi tin nhắn': '发送消息',
+            'Gỡ ảnh': '移除图片',
+            'Sẵn sàng gửi kèm cho bộ phận hỗ trợ phân tích': '已准备好随消息发送给客服分析',
+            'Đang xử lý...': '正在处理...',
+            'Tổng quan': '总览',
+            'Bài hát': '歌曲',
+            'Playlist': '歌单',
+            'Tinh chỉnh': '远程配置',
+            'Cài đặt': '设置',
+            'Đăng xuất': '退出登录',
+            'Điều hướng chính': '主导航',
+            'Thống kê lượt nghe, thư viện nhạc và nội dung nổi bật': '播放量统计、音乐库与精选内容',
+            'Thêm bài hát': '添加歌曲',
+            'Thêm bài hát mới': '添加新歌曲',
+            'Tổng bài hát': '歌曲总数',
+            'Tổng lượt nghe': '总播放量',
+            'Nghệ sĩ': '歌手',
+            'Danh sách phát': '歌单列表',
+            'Tự động': '自动',
+            '7 ngày': '7天',
+            '6 tháng': '6个月',
+            'Xu hướng lượt nghe': '播放趋势',
+            'Cơ cấu thể loại': '曲风分布',
+            'Top bài hát lượt nghe cao': '热门播放歌曲',
+            'Xem tất cả': '查看全部',
+            'Bài hát & Album': '歌曲与专辑',
+            'Tìm tên bài hát, nghệ sĩ, album...': '搜索歌名、歌手、专辑...',
+            'Mọi thể loại': '所有曲风',
+            'Mọi trạng thái': '所有状态',
+            'Mới nhất': '最新',
+            'Lượt nghe giảm dần': '按播放量降序',
+            'Tên A → Z': '名称 A → Z',
+            'Đã phát hành': '已发布',
+            'Bản nháp': '草稿',
+            'Chờ xác minh': '待审核',
+            'Thể loại': '曲风',
+            'Thời lượng': '时长',
+            'Lượt nghe': '播放量',
+            'Trạng thái': '状态',
+            'Thao tác': '操作',
+            'Không tìm thấy bài hát phù hợp': '未找到匹配的歌曲',
+            'Thử thay đổi bộ lọc tìm kiếm hoặc thêm bài hát mới.': '请尝试更改筛选条件或添加新歌曲。',
+            'Bộ sưu tập & Danh sách phát': '精选与歌单',
+            'Quản lý playlist nổi bật hiển thị trên ứng dụng người dùng': '管理在用户应用中展示的精选歌单',
+            'Tạo danh sách phát': '创建歌单',
+            'Tạo danh sách phát mới': '创建新歌单',
+            'Mở khóa Tinh chỉnh App': '解锁应用远程配置',
+            'Nhập mật khẩu để vào mục Tinh chỉnh *': '输入密码以进入远程配置 *',
+            'Nhập mật khẩu mở khóa...': '输入解锁密码...',
+            'Mật khẩu không chính xác. Vui lòng thử lại.': '密码不正确，请重试。',
+            'Mở khóa': '解锁',
+            'Tinh chỉnh App Music (Server Remote Config)': '音乐应用远程配置 (Server Remote Config)',
+            'Cấu hình từ xa cho ứng dụng Music kết nối đến server web này — lưu & xuất JSON để app đọc trực tiếp': '此 Web 服务器为音乐应用提供远程配置 — 保存并导出 JSON 供应用读取',
+            'Lưu cấu hình Server': '保存服务器配置',
+            'Trạng thái Server App': '应用服务器状态',
+            'Chế độ bảo trì (Maintenance)': '维护模式 (Maintenance)',
+            'Tạm khóa app phía người dùng để nâng cấp server': '升级服务器时暂时锁定客户端',
+            'Thông báo khi bảo trì': '维护公告',
+            'Phiên bản & Cập nhật App': '应用版本与更新',
+            'Phiên bản mới nhất': '最新版本',
+            'Phiên bản tối thiểu': '最低支持版本',
+            'Bắt buộc người dùng cập nhật (Force Update)': '强制用户更新 (Force Update)',
+            'Link tải bản cập nhật': '更新下载链接',
+            'Bật / Tắt tính năng trên App Music': '开关应用功能',
+            'Phát nhạc Lossless / FLAC': '无损播放 / FLAC',
+            'Cho phép chọn chất lượng cao': '允许选择高音质',
+            'Tải nhạc nghe offline': '离线下载歌曲',
+            'Lưu bài hát trên thiết bị': '将歌曲保存到设备',
+            'Hiển thị lời bài hát (Lyrics)': '显示歌词 (Lyrics)',
+            'Lời chạy theo thời gian thực': '实时滚动歌词',
+            'Cho phép đăng ký mới': '允许新用户注册',
+            'Mở cổng tạo tài khoản trên app': '开放应用内注册入口',
+            'Quảng cáo (Ads)': '广告 (Ads)',
+            'Hiển thị banner cho gói miễn phí': '为免费版显示横幅广告',
+            'Thông báo đẩy lên App Music': '应用公告推送',
+            'Bật': '开启',
+            'Tiêu đề banner': '横幅标题',
+            'Nội dung thông báo': '公告内容',
+            'Chất lượng stream mặc định': '默认串流音质',
+            'Tiết kiệm (128 kbps)': '省流 (128 kbps)',
+            'Cao (320 kbps)': '高品质 (320 kbps)',
+            'Lossless (FLAC)': '无损 (FLAC)',
+            'Dữ liệu API JSON cho App Music (app_config.json)': '应用 API JSON 数据 (app_config.json)',
+            'Sao chép JSON': '复制 JSON',
+            'Tải app_config.json': '下载 app_config.json',
+            'Quản lý hồ sơ nghệ sĩ': '歌手档案管理',
+            'Thêm, sửa hoặc xác minh nghệ sĩ trong thư viện nhạc': '添加、编辑或认证音乐库中的歌手',
+            'Thêm nghệ sĩ': '添加歌手',
+            'Thêm nghệ sĩ mới': '添加新歌手',
+            'Sao lưu & Quản lý dữ liệu': '数据备份与管理',
+            'Xuất dữ liệu JSON': '导出 JSON 数据',
+            'Nhập dữ liệu JSON': '导入 JSON 数据',
+            'Khôi phục dữ liệu mẫu': '恢复示例数据',
+            'Cài đặt trình phát': '播放器设置',
+            'Phát giai điệu mô phỏng (Web Audio API)': '模拟旋律播放 (Web Audio API)',
+            'Chưa chọn bài hát': '未选择歌曲',
+            'Chọn bài để phát thử': '选择歌曲试听',
+            'Hủy': '取消',
+            'Hủy bỏ': '取消',
+            'Xác nhận': '确认',
+            'Lưu bài hát': '保存歌曲',
+            'Lưu Playlist': '保存歌单',
+            'Lưu nghệ sĩ': '保存歌手',
+            'Chọn tài khoản Google': '选择 Google 账号',
+            'Tiếp tục với Google': '使用 Google 继续',
+            'Đang hoạt động': '运行中',
+            'Đang ẩn': '已隐藏',
+            'Sẵn sàng': '就绪',
+            'Khóa': '锁定',
+            'Yêu thích': '收藏',
+            'Người theo dõi': '粉丝',
+            'Tên bài hát *': '歌曲名称 *',
+            'Nghệ sĩ *': '歌手 *',
+            'Thời lượng (phút:giây) *': '时长（分:秒）*',
+            'Tên danh sách phát *': '歌单名称 *',
+            'Tên nghệ sĩ *': '歌手名称 *',
+            'Mô tả ngắn': '简短描述',
+            'Phong cách chính': '主要风格',
+            'Tài khoản nghệ sĩ đã xác minh (Tích xanh)': '已认证歌手账号（蓝标）',
+            'Vui lòng nhập địa chỉ Gmail hợp lệ (ví dụ: tenban@gmail.com).': '请输入有效的 Gmail 地址（例如：tenban@gmail.com）。',
+            'Mã OTP không chính xác. Vui lòng kiểm tra lại.': 'OTP 验证码不正确，请检查后重试。',
+            'Không thể xác minh Turnstile trên tên miền hiện tại. Vui lòng thử lại trên tên miền đã đăng ký với Cloudflare.': '无法在当前域名验证 Turnstile，请在已注册到 Cloudflare 的域名上重试。'
+          },
+          en: {
+            'HarmonyAdmin — Quản lý App Music (iOS 27 Liquid Glass)': 'HarmonyAdmin — Music App Manager (iOS 27 Liquid Glass)',
+            'Đăng ký HarmonyAdmin': 'Sign up for HarmonyAdmin',
+            'Xác minh CAPTCHA mỗi lần vào web · Dữ liệu vẫn được giữ lại': 'CAPTCHA required on every visit · Your data stays saved',
+            'Đăng ký bằng tài khoản Google': 'Sign up with Google',
+            'Cần xác minh CAPTCHA trước khi đăng ký bằng Google': 'Complete CAPTCHA verification before signing up with Google',
+            'Hoặc đăng ký bằng Gmail': 'Or sign up with Gmail',
+            'Địa chỉ Gmail *': 'Gmail address *',
+            'Xác thực bảo mật (CAPTCHA)': 'Security verification (CAPTCHA)',
+            'Gửi mã OTP về Gmail': 'Send OTP code to Gmail',
+            'Nhập mã OTP (6 số) *': 'Enter 6-digit OTP *',
+            'Nhập 6 chữ số OTP': 'Enter 6 digits',
+            'Xác nhận mã OTP & Đăng ký vào web': 'Verify OTP & Sign in',
+            'Vào nhanh Admin (SERVER)': 'Quick Admin Login (SERVER)',
+            'Truy cập SERVER Admin': 'SERVER Admin Access',
+            'Mật khẩu Admin *': 'Admin password *',
+            'Nhập mật khẩu SERVER Admin...': 'Enter SERVER Admin password...',
+            'Mật khẩu Admin không chính xác.': 'Incorrect Admin password.',
+            'Vào Admin': 'Enter Admin',
+            'Bộ phận hỗ trợ': 'Support Team',
+            'Hỗ trợ đăng ký · HarmonyAdmin': 'Signup Support · HarmonyAdmin',
+            'Chẩn đoán lỗi đăng ký, Turnstile CAPTCHA, OTP Gmail & tài khoản Google': 'Help with signup, Turnstile CAPTCHA, Gmail OTP & Google sign-in',
+            'Quay lại trang đăng ký': 'Back to signup',
+            'Xóa chat': 'Clear chat',
+            'Lỗi CAPTCHA Turnstile': 'Turnstile CAPTCHA issue',
+            'Lỗi mã OTP Gmail': 'Gmail OTP issue',
+            'Nút Google bị khóa': 'Google button locked',
+            'Lỗi định dạng Gmail': 'Gmail format issue',
+            'Mô tả lỗi hoặc gửi ảnh chụp màn hình...': 'Describe the issue or attach a screenshot...',
+            'Gửi ảnh chụp lỗi': 'Attach screenshot',
+            'Gửi tin nhắn': 'Send message',
+            'Gỡ ảnh': 'Remove image',
+            'Sẵn sàng gửi kèm cho bộ phận hỗ trợ phân tích': 'Ready to send with your message',
+            'Đang xử lý...': 'Processing...',
+            'Tổng quan': 'Overview',
+            'Bài hát': 'Tracks',
+            'Playlist': 'Playlists',
+            'Tinh chỉnh': 'App Config',
+            'Cài đặt': 'Settings',
+            'Đăng xuất': 'Log out',
+            'Điều hướng chính': 'Primary navigation',
+            'Thống kê lượt nghe, thư viện nhạc và nội dung nổi bật': 'Streaming stats, music library & highlights',
+            'Thêm bài hát': 'Add track',
+            'Thêm bài hát mới': 'Add new track',
+            'Tổng bài hát': 'Total tracks',
+            'Tổng lượt nghe': 'Total plays',
+            'Nghệ sĩ': 'Artists',
+            'Danh sách phát': 'Playlists',
+            'Tự động': 'Auto',
+            '7 ngày': '7 days',
+            '6 tháng': '6 months',
+            'Xu hướng lượt nghe': 'Listening trends',
+            'Cơ cấu thể loại': 'Genre breakdown',
+            'Top bài hát lượt nghe cao': 'Top played tracks',
+            'Xem tất cả': 'View all',
+            'Bài hát & Album': 'Tracks & Albums',
+            'Tìm tên bài hát, nghệ sĩ, album...': 'Search track, artist, album...',
+            'Mọi thể loại': 'All genres',
+            'Mọi trạng thái': 'All statuses',
+            'Mới nhất': 'Newest',
+            'Lượt nghe giảm dần': 'Most played',
+            'Tên A → Z': 'Name A → Z',
+            'Đã phát hành': 'Published',
+            'Bản nháp': 'Draft',
+            'Chờ xác minh': 'Pending review',
+            'Thể loại': 'Genre',
+            'Thời lượng': 'Duration',
+            'Lượt nghe': 'Plays',
+            'Trạng thái': 'Status',
+            'Thao tác': 'Actions',
+            'Không tìm thấy bài hát phù hợp': 'No matching tracks found',
+            'Thử thay đổi bộ lọc tìm kiếm hoặc thêm bài hát mới.': 'Try adjusting filters or add a new track.',
+            'Bộ sưu tập & Danh sách phát': 'Collections & Playlists',
+            'Quản lý playlist nổi bật hiển thị trên ứng dụng người dùng': 'Manage featured playlists in the user app',
+            'Tạo danh sách phát': 'Create playlist',
+            'Tạo danh sách phát mới': 'Create new playlist',
+            'Mở khóa Tinh chỉnh App': 'Unlock App Remote Config',
+            'Nhập mật khẩu để vào mục Tinh chỉnh *': 'Enter password to unlock App Config *',
+            'Nhập mật khẩu mở khóa...': 'Enter unlock password...',
+            'Mật khẩu không chính xác. Vui lòng thử lại.': 'Incorrect password. Please try again.',
+            'Mở khóa': 'Unlock',
+            'Tinh chỉnh App Music (Server Remote Config)': 'Music App Remote Config (Server -> App)',
+            'Cấu hình từ xa cho ứng dụng Music kết nối đến server web này — lưu & xuất JSON để app đọc trực tiếp': 'Remote settings for the Music App served from this web server — save & export JSON',
+            'Lưu cấu hình Server': 'Save Server Config',
+            'Trạng thái Server App': 'App Server Status',
+            'Chế độ bảo trì (Maintenance)': 'Maintenance Mode',
+            'Tạm khóa app phía người dùng để nâng cấp server': 'Temporarily lock user app during server upgrades',
+            'Thông báo khi bảo trì': 'Maintenance message',
+            'Phiên bản & Cập nhật App': 'App Version & Updates',
+            'Phiên bản mới nhất': 'Latest version',
+            'Phiên bản tối thiểu': 'Minimum version',
+            'Bắt buộc người dùng cập nhật (Force Update)': 'Force Update',
+            'Link tải bản cập nhật': 'Update download URL',
+            'Bật / Tắt tính năng trên App Music': 'Music App Feature Flags',
+            'Phát nhạc Lossless / FLAC': 'Lossless / FLAC streaming',
+            'Cho phép chọn chất lượng cao': 'Allow high-resolution audio',
+            'Tải nhạc nghe offline': 'Offline downloads',
+            'Lưu bài hát trên thiết bị': 'Save songs on device',
+            'Hiển thị lời bài hát (Lyrics)': 'Display lyrics',
+            'Lời chạy theo thời gian thực': 'Real-time synced lyrics',
+            'Cho phép đăng ký mới': 'Allow new signups',
+            'Mở cổng tạo tài khoản trên app': 'Open account registration in app',
+            'Quảng cáo (Ads)': 'Ads',
+            'Hiển thị banner cho gói miễn phí': 'Show banner for free tier',
+            'Thông báo đẩy lên App Music': 'App Announcement Banner',
+            'Bật': 'Enable',
+            'Tiêu đề banner': 'Banner title',
+            'Nội dung thông báo': 'Banner message',
+            'Chất lượng stream mặc định': 'Default streaming quality',
+            'Tiết kiệm (128 kbps)': 'Saver (128 kbps)',
+            'Cao (320 kbps)': 'High (320 kbps)',
+            'Lossless (FLAC)': 'Lossless (FLAC)',
+            'Dữ liệu API JSON cho App Music (app_config.json)': 'App Music API JSON (app_config.json)',
+            'Sao chép JSON': 'Copy JSON',
+            'Tải app_config.json': 'Download app_config.json',
+            'Quản lý hồ sơ nghệ sĩ': 'Artist Profiles',
+            'Thêm, sửa hoặc xác minh nghệ sĩ trong thư viện nhạc': 'Add, edit or verify artists in the library',
+            'Thêm nghệ sĩ': 'Add artist',
+            'Thêm nghệ sĩ mới': 'Add new artist',
+            'Sao lưu & Quản lý dữ liệu': 'Backup & Data Management',
+            'Xuất dữ liệu JSON': 'Export JSON',
+            'Nhập dữ liệu JSON': 'Import JSON',
+            'Khôi phục dữ liệu mẫu': 'Restore sample data',
+            'Cài đặt trình phát': 'Player Settings',
+            'Phát giai điệu mô phỏng (Web Audio API)': 'Synth audio preview (Web Audio API)',
+            'Chưa chọn bài hát': 'No track selected',
+            'Chọn bài để phát thử': 'Select a track to preview',
+            'Hủy': 'Cancel',
+            'Hủy bỏ': 'Cancel',
+            'Xác nhận': 'Confirm',
+            'Lưu bài hát': 'Save track',
+            'Lưu Playlist': 'Save playlist',
+            'Lưu nghệ sĩ': 'Save artist',
+            'Chọn tài khoản Google': 'Choose a Google account',
+            'Tiếp tục với Google': 'Continue with Google',
+            'Đang hoạt động': 'Active',
+            'Đang ẩn': 'Hidden',
+            'Sẵn sàng': 'Ready',
+            'Khóa': 'Lock',
+            'Yêu thích': 'Favorites',
+            'Người theo dõi': 'Followers',
+            'Tên bài hát *': 'Track title *',
+            'Nghệ sĩ *': 'Artist *',
+            'Thời lượng (phút:giây) *': 'Duration (mm:ss) *',
+            'Tên danh sách phát *': 'Playlist name *',
+            'Tên nghệ sĩ *': 'Artist name *',
+            'Mô tả ngắn': 'Short description',
+            'Phong cách chính': 'Primary genre',
+            'Tài khoản nghệ sĩ đã xác minh (Tích xanh)': 'Verified artist account',
+            'Vui lòng nhập địa chỉ Gmail hợp lệ (ví dụ: tenban@gmail.com).': 'Please enter a valid Gmail address (e.g. yourname@gmail.com).',
+            'Mã OTP không chính xác. Vui lòng kiểm tra lại.': 'Invalid OTP code. Please check and try again.',
+            'Không thể xác minh Turnstile trên tên miền hiện tại. Vui lòng thử lại trên tên miền đã đăng ký với Cloudflare.': 'Cannot verify Turnstile on this domain. Please try again on your registered Cloudflare domain.'
+          },
+          ja: {
+            'Đăng ký HarmonyAdmin': 'HarmonyAdmin に登録',
+            'Đăng ký bằng tài khoản Google': 'Google アカウントで登録',
+            'Hoặc đăng ký bằng Gmail': 'または Gmail で登録',
+            'Địa chỉ Gmail *': 'Gmail アドレス *',
+            'Xác thực bảo mật (CAPTCHA)': 'セキュリティ認証 (CAPTCHA)',
+            'Gửi mã OTP về Gmail': 'Gmail に OTP コードを送信',
+            'Nhập mã OTP (6 số) *': '6桁の OTP コード *',
+            'Xác nhận mã OTP & Đăng ký vào web': 'OTP を確認して登録',
+            'Vào nhanh Admin (SERVER)': '管理者クイックログイン (SERVER)',
+            'Bộ phận hỗ trợ': 'サポート窓口',
+            'Hỗ trợ đăng ký · HarmonyAdmin': '登録サポート · HarmonyAdmin',
+            'Đang xử lý...': '処理中...',
+            'Tổng quan': '概要',
+            'Bài hát': '楽曲',
+            'Playlist': 'プレイリスト',
+            'Tinh chỉnh': 'リモート設定',
+            'Cài đặt': '設定',
+            'Đăng xuất': 'ログアウト',
+            'Tự động': '自動',
+            '7 ngày': '7日間',
+            '6 tháng': '6か月',
+            'Xu hướng lượt nghe': '再生トレンド',
+            'Lưu cấu hình Server': 'サーバー設定を保存',
+            'Hủy': 'キャンセル',
+            'Xác nhận': '確認'
+          },
+          ko: {
+            'Đăng ký HarmonyAdmin': 'HarmonyAdmin 회원가입',
+            'Đăng ký bằng tài khoản Google': 'Google 계정으로 가입',
+            'Hoặc đăng ký bằng Gmail': '또는 Gmail로 가입',
+            'Địa chỉ Gmail *': 'Gmail 주소 *',
+            'Xác thực bảo mật (CAPTCHA)': '보안 인증 (CAPTCHA)',
+            'Gửi mã OTP về Gmail': 'Gmail로 OTP 코드 전송',
+            'Nhập mã OTP (6 số) *': '6자리 OTP 코드 *',
+            'Xác nhận mã OTP & Đăng ký vào web': 'OTP 확인 및 가입',
+            'Vào nhanh Admin (SERVER)': '관리자 빠른 입장 (SERVER)',
+            'Bộ phận hỗ trợ': '고객지원',
+            'Hỗ trợ đăng ký · HarmonyAdmin': '가입 지원 · HarmonyAdmin',
+            'Đang xử lý...': '처리 중...',
+            'Tổng quan': '개요',
+            'Bài hát': '노래',
+            'Playlist': '플레이리스트',
+            'Tinh chỉnh': '원격 설정',
+            'Cài đặt': '설정',
+            'Đăng xuất': '로그아웃',
+            'Tự động': '자동',
+            '7 ngày': '7일',
+            '6 tháng': '6개월',
+            'Xu hướng lượt nghe': '재생 추세',
+            'Lưu cấu hình Server': '서버 설정 저장',
+            'Hủy': '취소',
+            'Xác nhận': '확인'
+          }
+        };
+
+        function translateValue(str, dict) {
+          if (!str) return str;
+          const trimmed = str.trim();
+          if (!trimmed) return str;
+          if (dict[trimmed]) return str.replace(trimmed, dict[trimmed]);
+          return str;
+        }
+
+        function applyTranslations(lang) {
+          const dict = I18N_DICT[lang];
+          document.documentElement.lang = lang;
+          window.__HARMONY_LANG = lang;
+          if (!dict) return;
+
+          if (dict[document.title]) document.title = dict[document.title];
+
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+              const parent = node.parentElement;
+              if (!parent) return NodeFilter.FILTER_REJECT;
+              const tag = parent.tagName;
+              if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'PRE' || tag === 'TEXTAREA') {
+                return NodeFilter.FILTER_REJECT;
+              }
+              return node.nodeValue && node.nodeValue.trim().length >= 2
+                ? NodeFilter.FILTER_ACCEPT
+                : NodeFilter.FILTER_REJECT;
+            }
+          });
+          let node;
+          while ((node = walker.nextNode())) {
+            const nextVal = translateValue(node.nodeValue, dict);
+            if (nextVal !== node.nodeValue) node.nodeValue = nextVal;
+          }
+
+          document.querySelectorAll('[placeholder], [title], [aria-label]').forEach((el) => {
+            ['placeholder', 'title', 'aria-label'].forEach((attr) => {
+              const val = el.getAttribute(attr);
+              if (val) {
+                const nextVal = translateValue(val, dict);
+                if (nextVal !== val) el.setAttribute(attr, nextVal);
+              }
+            });
+          });
+        }
+
+        let observerAttached = false;
+        function activateLanguage(lang) {
+          if (!lang || lang === 'vi' || !I18N_DICT[lang]) {
+            document.documentElement.lang = 'vi';
+            window.__HARMONY_LANG = 'vi';
+            return;
+          }
+          applyTranslations(lang);
+          if (!observerAttached) {
+            observerAttached = true;
+            let scheduled = false;
+            const obs = new MutationObserver(() => {
+              if (scheduled) return;
+              scheduled = true;
+              requestAnimationFrame(() => {
+                scheduled = false;
+                applyTranslations(window.__HARMONY_LANG);
+              });
+            });
+            obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+          }
+        }
+
+        async function fetchCountryCode(url) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 3200);
+          try {
+            const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+            if (!res.ok) return null;
+            const data = await res.json();
+            if (data && data.success === false) return null;
+            return (data.country_code || data.countryCode || '').toUpperCase() || null;
+          } catch (e) {
+            return null;
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        function detectFromBrowser() {
+          const nav = (navigator.language || '').toLowerCase();
+          if (nav.startsWith('zh')) return 'zh';
+          if (nav.startsWith('ja')) return 'ja';
+          if (nav.startsWith('ko')) return 'ko';
+          if (nav.startsWith('vi')) return 'vi';
+          return 'en';
+        }
+
+        (async () => {
+          let cc = await fetchCountryCode('https://ipwho.is/');
+          if (!cc) cc = await fetchCountryCode('https://ipapi.co/json/');
+          const lang = cc ? (COUNTRY_TO_LANG[cc] || 'en') : detectFromBrowser();
+          activateLanguage(lang);
+        })();
+      })();
+    })();
+  </script>
+</body>
+</html>
