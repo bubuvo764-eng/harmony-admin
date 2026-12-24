@@ -14,10 +14,10 @@
       --ios-glass-fill: rgba(255, 255, 255, 0.085);
       --ios-glass-fill-hover: rgba(255, 255, 255, 0.13);
       --ios-glass-dock: rgba(28, 30, 42, 0.42);
-      --ios-glass-border: rgba(255, 255, 255, 0.17);
-      --ios-glass-border-strong: rgba(255, 255, 255, 0.28);
-      --ios-specular: rgba(255, 255, 255, 0.34);
-      --ios-blur: blur(36px) saturate(185%) brightness(1.04);
+      --ios-glass-border: rgba(255, 255, 255, 0.34);
+      --ios-glass-border-strong: rgba(255, 255, 255, 0.52);
+      --ios-specular: rgba(255, 255, 255, 0.58);
+      --ios-blur: blur(14px) saturate(165%) brightness(1.18);
       --ios-spring: cubic-bezier(0.28, 1.12, 0.42, 1);
     }
     html, body {
@@ -46,7 +46,7 @@
       position: absolute;
       border-radius: 9999px;
       filter: blur(88px);
-      opacity: 0.48;
+      opacity: 0.68;
       pointer-events: none;
       will-change: transform;
     }
@@ -107,7 +107,7 @@
     /* APPLE iOS 27 LIQUID GLASS — Ultra-clean frosted translucency, fine specular edge, ZERO refraction distortion */
     .liquid-glass {
       position: relative;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.05) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.045) 100%);
       backdrop-filter: var(--ios-blur);
       -webkit-backdrop-filter: var(--ios-blur);
       border: 1px solid var(--ios-glass-border);
@@ -122,7 +122,7 @@
       inset: 0;
       border-radius: inherit;
       padding: 1px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.09) 38%, rgba(255, 255, 255, 0.03) 72%, rgba(255, 255, 255, 0.18) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.20) 40%, rgba(255, 255, 255, 0.09) 72%, rgba(255, 255, 255, 0.34) 100%);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
@@ -133,7 +133,7 @@
       transition: transform 0.28s var(--ios-spring), background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
     .liquid-glass-hover:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.075) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.12) 100%);
       border-color: var(--ios-glass-border-strong);
       transform: translateY(-2px);
       box-shadow:
@@ -145,10 +145,10 @@
     /* Floating Capsule Dock (iOS 27 Control Bar, Mini Player, Bottom Navigation, Login Card) */
     .liquid-dock {
       position: relative;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.145) 0%, rgba(22, 26, 38, 0.46) 100%);
-      backdrop-filter: blur(42px) saturate(195%) brightness(1.06);
-      -webkit-backdrop-filter: blur(42px) saturate(195%) brightness(1.06);
-      border: 1px solid rgba(255, 255, 255, 0.23);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+      backdrop-filter: blur(16px) saturate(175%) brightness(1.2);
+      -webkit-backdrop-filter: blur(16px) saturate(175%) brightness(1.2);
+      border: 1px solid rgba(255, 255, 255, 0.44);
       box-shadow:
         0 26px 60px -16px rgba(0, 0, 0, 0.62),
         0 2px 12px rgba(0, 0, 0, 0.24),
@@ -161,7 +161,7 @@
       inset: 0;
       border-radius: inherit;
       padding: 1px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0.04) 74%, rgba(255, 255, 255, 0.24) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.24) 42%, rgba(255, 255, 255, 0.10) 74%, rgba(255, 255, 255, 0.40) 100%);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
@@ -169,21 +169,38 @@
     }
 
     /* Smooth sliding capsule indicator inside the bottom navigation bar */
+    #telegramNavBar {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
     #navActiveLens {
       position: absolute;
       top: 5px;
       bottom: 5px;
       left: 5px;
       border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.18) 100%);
+      backdrop-filter: blur(8px) saturate(190%) brightness(1.22);
+      -webkit-backdrop-filter: blur(8px) saturate(190%) brightness(1.22);
+      border: 1px solid rgba(255, 255, 255, 0.72);
       box-shadow:
-        0 4px 16px -4px rgba(0, 0, 0, 0.36),
-        inset 0 1px 0 rgba(255, 255, 255, 0.58),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-      transition: transform 0.34s var(--ios-spring), width 0.34s var(--ios-spring);
+        0 6px 20px -4px rgba(0, 0, 0, 0.30),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.88),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.38s cubic-bezier(0.22, 1.28, 0.36, 1), width 0.34s var(--ios-spring), box-shadow 0.2s ease, background 0.2s ease;
       pointer-events: none;
+      will-change: transform;
       z-index: 0;
+    }
+    #navActiveLens.dragging {
+      transition: box-shadow 0.16s ease, background 0.16s ease !important;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.10) 55%, rgba(255, 255, 255, 0.24) 100%);
+      box-shadow:
+        0 10px 28px -4px rgba(0, 0, 0, 0.36),
+        0 0 18px rgba(255, 255, 255, 0.26),
+        inset 0 2px 2px rgba(255, 255, 255, 0.95),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.35);
     }
 
     .tg-nav-btn {
@@ -214,10 +231,10 @@
     /* Smooth 60FPS full-screen Liquid Glass sheet (iOS 27 Sheet) */
     .liquid-page-fast {
       position: relative;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(12, 16, 26, 0.72) 100%);
-      backdrop-filter: blur(44px) saturate(180%);
-      -webkit-backdrop-filter: blur(44px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.055) 100%);
+      backdrop-filter: blur(18px) saturate(170%) brightness(1.16);
+      -webkit-backdrop-filter: blur(18px) saturate(170%) brightness(1.16);
+      border: 1px solid rgba(255, 255, 255, 0.42);
       box-shadow:
         0 30px 76px -18px rgba(0, 0, 0, 0.72),
         inset 0 1px 0 rgba(255, 255, 255, 0.42),
@@ -232,10 +249,10 @@
     /* Clean iOS 27 Frosted Modal (refraction filter removed) */
     .liquid-modal {
       position: relative;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(14, 18, 30, 0.68) 100%);
-      backdrop-filter: blur(42px) saturate(190%);
-      -webkit-backdrop-filter: blur(42px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.065) 100%);
+      backdrop-filter: blur(18px) saturate(175%) brightness(1.18);
+      -webkit-backdrop-filter: blur(18px) saturate(175%) brightness(1.18);
+      border: 1px solid rgba(255, 255, 255, 0.44);
       box-shadow:
         0 32px 84px -18px rgba(0, 0, 0, 0.74),
         inset 0 1px 0 rgba(255, 255, 255, 0.46),
@@ -243,8 +260,8 @@
     }
 
     .glass-input {
-      background: rgba(255, 255, 255, 0.065);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.30);
       color: #ffffff;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -412,6 +429,13 @@
     </div>
 
   </div>
+
+  <!-- Circular Floating AI Chat Button (Inside Main Dashboard) -->
+  <button id="openMainAiChatBtn" type="button" title="Trò chuyện cùng AI" aria-label="Trò chuyện cùng AI" style="position:fixed;bottom:164px;right:20px;z-index:45;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;" class="hidden w-[52px] h-[52px] rounded-full liquid-dock items-center justify-center hover:scale-105 active:scale-95 transition shadow-[0_12px_34px_-6px_rgba(56,189,248,0.55)] border border-white/45 group">
+    <span class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/50 flex items-center justify-center shadow-md">
+      <i data-lucide="headset" class="w-4.5 h-4.5 text-white"></i>
+    </span>
+  </button>
 
   <!-- Floating Google Gemini AI Support Button (FAB) -->
   <button id="openGeminiSupportBtn" type="button" title="Hỗ trợ đăng ký bằng AI Google Gemini" aria-label="Mở trợ lý AI Google Gemini" style="position:fixed;bottom:20px;right:20px;z-index:71;" class="liquid-dock rounded-full pl-3.5 pr-4 py-2.5 flex items-center gap-2.5 hover:scale-105 active:scale-95 transition shadow-[0_12px_36px_-6px_rgba(96,165,250,0.55)] border border-white/50 group">
@@ -1047,6 +1071,44 @@
           </div>
         </div>
       </div>
+
+      <!-- Ủng hộ Admin (below Giới thiệu) -->
+      <div class="space-y-3">
+        <button id="openDonateAdminBtn" type="button" class="w-full liquid-glass liquid-glass-hover rounded-3xl px-5 py-4 flex items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-400/80 to-pink-500/80 border border-white/35 flex items-center justify-center shadow-md shrink-0">
+              <i data-lucide="heart" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-white">Ủng hộ Admin</div>
+              <div class="text-xs text-white/65">Đồng hành và duy trì server HarmonyAdmin</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-down" id="donateAdminChevron" class="w-4 h-4 text-white/60 transition-transform duration-200"></i>
+        </button>
+
+        <div id="donateAdminPanel" class="hidden liquid-glass rounded-3xl p-5 space-y-3 fade-in">
+          <p class="text-xs text-white/85 leading-relaxed">
+            Cảm ơn bạn đã sử dụng HarmonyAdmin! Mọi đóng góp hay lời động viên đều giúp duy trì server hoạt động ổn định và cập nhật thêm nhiều tính năng mới.
+          </p>
+          <div class="rounded-2xl bg-white/[0.06] border border-white/15 px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] text-white/55">Liên hệ ủng hộ qua Gmail</div>
+              <div class="text-xs sm:text-sm font-semibold text-white truncate">bubuvo764@gmail.com</div>
+            </div>
+            <button id="copyAdminGmailBtn" type="button" class="glass-btn-secondary px-3 py-1.5 rounded-full text-xs font-medium shrink-0 inline-flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Sao chép</span>
+            </button>
+          </div>
+          <div class="flex justify-end">
+            <a href="mailto:bubuvo764@gmail.com?subject=%E1%BB%A6ng%20h%E1%BB%99%20Admin%20HarmonyAdmin" class="glass-btn-primary px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+              <span>Gửi lời ủng hộ qua Gmail</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -1463,7 +1525,7 @@
         el.classList.remove('flex');
       }
 
-      // Sliding Liquid Glass Lens inside Telegram Bottom Nav Bar
+      // Sliding & Draggable iOS 27 Liquid Glass Lens inside Bottom Nav Bar
       function updateNavLens() {
         const activeBtn = document.querySelector('.tg-nav-btn.active');
         const lens = document.getElementById('navActiveLens');
@@ -1473,9 +1535,90 @@
         const btnRect = activeBtn.getBoundingClientRect();
         const offsetX = btnRect.left - barRect.left - 5;
         lens.style.width = btnRect.width + 'px';
-        lens.style.transform = `translateX(${offsetX}px)`;
+        lens.style.transform = `translateX(${offsetX}px) scale(1, 1)`;
       }
       window.addEventListener('resize', updateNavLens);
+
+      (function initDraggableNavLens() {
+        const bar = document.getElementById('telegramNavBar');
+        const lens = document.getElementById('navActiveLens');
+        if (!bar || !lens) return;
+        const btns = Array.from(bar.querySelectorAll('.tg-nav-btn'));
+        if (!btns.length) return;
+
+        let isDown = false;
+        let isDragging = false;
+        let startX = 0;
+        let targetBtn = null;
+        let barRect = null;
+        let btnW = 0;
+        let suppressClick = false;
+
+        function moveLensToClientX(clientX) {
+          const minX = 0;
+          const maxX = Math.max(0, barRect.width - 10 - btnW);
+          const rawX = clientX - barRect.left - 5 - btnW / 2;
+          const clampedX = Math.min(Math.max(minX, rawX), maxX);
+          lens.style.width = btnW + 'px';
+          lens.style.transform = `translateX(${clampedX}px) scale(1.08, 1.16)`;
+
+          // Live-highlight tab under the bubble
+          const centerX = barRect.left + 5 + clampedX + btnW / 2;
+          let nearest = btns[0];
+          let minDist = Infinity;
+          btns.forEach(b => {
+            const r = b.getBoundingClientRect();
+            const d = Math.abs((r.left + r.width / 2) - centerX);
+            if (d < minDist) { minDist = d; nearest = b; }
+          });
+          targetBtn = nearest;
+          btns.forEach(b => b.classList.toggle('active', b === nearest));
+        }
+
+        bar.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          barRect = bar.getBoundingClientRect();
+          btnW = btns[0].getBoundingClientRect().width;
+          isDown = true;
+          isDragging = false;
+          startX = e.clientX;
+          targetBtn = null;
+          try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        bar.addEventListener('pointermove', (e) => {
+          if (!isDown) return;
+          if (!isDragging && Math.abs(e.clientX - startX) > 6) {
+            isDragging = true;
+            lens.classList.add('dragging');
+          }
+          if (isDragging) moveLensToClientX(e.clientX);
+        });
+
+        function endPointer(e) {
+          if (!isDown) return;
+          isDown = false;
+          try { bar.releasePointerCapture(e.pointerId); } catch (err) {}
+          if (isDragging) {
+            isDragging = false;
+            suppressClick = true;
+            lens.classList.remove('dragging');
+            const tab = targetBtn ? targetBtn.dataset.tab : null;
+            if (tab) switchTab(tab);
+            else updateNavLens();
+            setTimeout(() => { suppressClick = false; }, 120);
+          }
+        }
+
+        bar.addEventListener('pointerup', endPointer);
+        bar.addEventListener('pointercancel', endPointer);
+        bar.addEventListener('click', (e) => {
+          if (suppressClick) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+      })();
 
       // Web Audio API Synth
       function stopSynth() { if (synthStepTimer) { clearInterval(synthStepTimer); synthStepTimer = null; } }
@@ -2344,7 +2487,7 @@
       function enterApp(email) {
         // Deliberately do NOT store auth session in localStorage so every fresh visit requires CAPTCHA again.
         // App data (tracks, playlists, artists, settings) remains persisted in localStorage.
-        document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('openGeminiSupportBtn').classList.add('hidden');
+        document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('openGeminiSupportBtn').classList.add('hidden'); const _mFab = document.getElementById('openMainAiChatBtn'); if (_mFab) { _mFab.classList.remove('hidden'); _mFab.classList.add('flex'); }
         const shell = document.getElementById('appShell');
         shell.classList.remove('hidden');
         shell.classList.add('flex');
@@ -2372,7 +2515,7 @@
         document.getElementById('otpError').classList.add('hidden');
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('appShell').classList.remove('flex');
-        document.getElementById('loginScreen').classList.remove('hidden'); document.getElementById('openGeminiSupportBtn').classList.remove('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden'); document.getElementById('openGeminiSupportBtn').classList.remove('hidden'); const _mFab2 = document.getElementById('openMainAiChatBtn'); if (_mFab2) { _mFab2.classList.add('hidden'); _mFab2.classList.remove('flex'); }
 
         setCaptchaState(false, 'Chờ xác minh', null);
         if (window.turnstile && typeof window.turnstile.reset === 'function') {
@@ -2897,25 +3040,141 @@
         }
       }
 
-      document.getElementById('openGeminiSupportBtn').addEventListener('click', () => {
+      let supportOpenedFromApp = false;
+
+      function openAiChatPage(fromMainApp) {
+        supportOpenedFromApp = !!fromMainApp;
         document.body.classList.add('gemini-open');
-        document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('openGeminiSupportBtn').classList.add('hidden');
+        if (fromMainApp) {
+          const _mFab = document.getElementById('openMainAiChatBtn');
+          if (_mFab) { _mFab.classList.add('hidden'); _mFab.classList.remove('flex'); }
+        } else {
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('openGeminiSupportBtn').classList.add('hidden');
+        }
         const page = document.getElementById('geminiSupportPage');
         page.classList.remove('hidden');
         page.classList.add('flex');
         if (!geminiWelcomeShown) {
           geminiWelcomeShown = true;
-          appendGeminiBubble('assistant', 'Xin chào! Mình là bộ phận hỗ trợ đăng ký của HarmonyAdmin. Bạn đang gặp lỗi với CAPTCHA, mã OTP, Gmail hay nút Google? Hãy chọn gợi ý nhanh ở trên hoặc mô tả vấn đề để mình hỗ trợ nhé!', 'Sẵn sàng hỗ trợ');
+          appendGeminiBubble('assistant', 'Xin chào! Mình là bộ phận hỗ trợ đăng ký của HarmonyAdmin. Bạn đang gặp lỗi với CAPTCHA, mã OTP, Gmail hay cần tư vấn sử dụng web? Hãy chọn gợi ý nhanh ở trên hoặc mô tả vấn đề để mình hỗ trợ nhé!', 'Sẵn sàng hỗ trợ');
         }
         lucide.createIcons({ nodes: [page] });
-      });
+      }
+
+      document.getElementById('openGeminiSupportBtn').addEventListener('click', () => openAiChatPage(false));
+      (function initDraggableMainAiFab() {
+        const fab = document.getElementById('openMainAiChatBtn');
+        if (!fab) return;
+        const POS_KEY = 'harmony_ai_fab_pos_v1';
+
+        function clampPos(left, top) {
+          const pad = 10;
+          const w = fab.offsetWidth || 52;
+          const h = fab.offsetHeight || 52;
+          const maxL = Math.max(pad, window.innerWidth - w - pad);
+          const maxT = Math.max(pad, window.innerHeight - h - pad);
+          return {
+            left: Math.min(Math.max(pad, left), maxL),
+            top: Math.min(Math.max(pad, top), maxT)
+          };
+        }
+
+        function applyPos(left, top) {
+          const pos = clampPos(left, top);
+          fab.style.left = pos.left + 'px';
+          fab.style.top = pos.top + 'px';
+          fab.style.right = 'auto';
+          fab.style.bottom = 'auto';
+          return pos;
+        }
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+          if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+            applyPos(saved.left, saved.top);
+          }
+        } catch (e) {}
+
+        let dragging = false;
+        let moved = false;
+        let startX = 0, startY = 0, origL = 0, origT = 0;
+
+        fab.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          dragging = true;
+          moved = false;
+          const rect = fab.getBoundingClientRect();
+          startX = e.clientX;
+          startY = e.clientY;
+          origL = rect.left;
+          origT = rect.top;
+          fab.style.cursor = 'grabbing';
+          fab.style.transition = 'none';
+          try { fab.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        fab.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.hypot(dx, dy) > 6) moved = true;
+          if (moved) applyPos(origL + dx, origT + dy);
+        });
+
+        function finishDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          fab.style.cursor = 'grab';
+          fab.style.transition = '';
+          try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
+          if (moved) {
+            const rect = fab.getBoundingClientRect();
+            try { localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top })); } catch (err) {}
+          } else {
+            openAiChatPage(true);
+          }
+        }
+
+        fab.addEventListener('pointerup', finishDrag);
+        fab.addEventListener('pointercancel', finishDrag);
+        window.addEventListener('resize', () => {
+          if (fab.style.left && fab.style.top) {
+            applyPos(parseFloat(fab.style.left), parseFloat(fab.style.top));
+          }
+        });
+      })();
 
       document.getElementById('backToRegisterBtn').addEventListener('click', () => {
         document.body.classList.remove('gemini-open');
         const page = document.getElementById('geminiSupportPage');
         page.classList.add('hidden');
         page.classList.remove('flex');
-        document.getElementById('loginScreen').classList.remove('hidden'); document.getElementById('openGeminiSupportBtn').classList.remove('hidden');
+        if (supportOpenedFromApp) {
+          const _mFab = document.getElementById('openMainAiChatBtn');
+          if (_mFab) { _mFab.classList.remove('hidden'); _mFab.classList.add('flex'); }
+        } else {
+          document.getElementById('loginScreen').classList.remove('hidden');
+          document.getElementById('openGeminiSupportBtn').classList.remove('hidden');
+        }
+      });
+
+      // Ủng hộ Admin toggle & copy Gmail
+      document.getElementById('openDonateAdminBtn')?.addEventListener('click', () => {
+        const panel = document.getElementById('donateAdminPanel');
+        const chev = document.getElementById('donateAdminChevron');
+        if (!panel) return;
+        const isHidden = panel.classList.toggle('hidden');
+        if (chev) chev.style.transform = isHidden ? '' : 'rotate(180deg)';
+      });
+
+      document.getElementById('copyAdminGmailBtn')?.addEventListener('click', () => {
+        const email = 'bubuvo764@gmail.com';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(() => showToast('Đã sao chép Gmail Admin')).catch(() => fallbackCopy(email));
+        } else {
+          fallbackCopy(email);
+        }
       });
 
       document.getElementById('clearGeminiChatBtn').addEventListener('click', () => {
