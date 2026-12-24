@@ -432,9 +432,9 @@
     }
     .ios-glass-switch.is-dragging .ios-switch-thumb {
       transition: width 0.14s cubic-bezier(0.22, 1.32, 0.36, 1), height 0.14s cubic-bezier(0.22, 1.32, 0.36, 1), top 0.14s cubic-bezier(0.22, 1.32, 0.36, 1), background 0.14s ease, box-shadow 0.14s ease !important;
-      width: 38px;
-      height: 28px;
-      top: -3px;
+      width: 32px;
+      height: 26px;
+      top: -2px;
       z-index: 20;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.18) 52%, rgba(255, 255, 255, 0.40) 100%);
       backdrop-filter: blur(5px) saturate(210%) brightness(1.24);
@@ -531,9 +531,9 @@
   </div>
 
   <!-- Circular Floating AI Chat Button (Inside Main Dashboard) -->
-  <button id="openMainAiChatBtn" type="button" title="Trò chuyện cùng AI" aria-label="Trò chuyện cùng AI" style="position:fixed;bottom:164px;right:20px;z-index:45;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;" class="hidden w-[52px] h-[52px] rounded-full liquid-dock items-center justify-center hover:scale-105 active:scale-95 transition shadow-[0_12px_34px_-6px_rgba(56,189,248,0.55)] border border-white/45 group">
-    <span class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/50 flex items-center justify-center shadow-md">
-      <i data-lucide="headset" class="w-4.5 h-4.5 text-white"></i>
+  <button id="openMainAiChatBtn" type="button" title="Trò chuyện cùng AI" aria-label="Trò chuyện cùng AI" style="position:fixed;bottom:164px;right:20px;z-index:45;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;" class="hidden w-[52px] h-[52px] rounded-full liquid-dock items-center justify-center hover:scale-105 active:scale-95 transition shadow-[0_12px_34px_-6px_rgba(139,92,246,0.55)] border border-white/45 group">
+    <span class="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 border border-white/50 flex items-center justify-center shadow-md">
+      <i data-lucide="sparkles" class="w-4.5 h-4.5 text-white"></i>
     </span>
   </button>
 
@@ -554,28 +554,34 @@
           <button id="backToRegisterBtn" type="button" class="glass-btn-secondary w-9 h-9 rounded-full flex items-center justify-center shrink-0 hover:scale-105 transition" title="Quay lại trang đăng ký" aria-label="Quay lại trang đăng ký">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/55 flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(52,211,153,0.4)]">
-            <i data-lucide="headset" class="w-5 h-5 text-white"></i>
+          <div id="aiHeaderIconBox" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/55 flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(52,211,153,0.4)]">
+            <i id="aiHeaderIcon" data-lucide="headset" class="w-5 h-5 text-white"></i>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h2 class="text-sm sm:text-base font-bold text-white truncate text-crisp">Hỗ trợ đăng ký · HarmonyAdmin</h2>
+              <h2 id="aiHeaderTitle" class="text-sm sm:text-base font-bold text-white truncate text-crisp">Hỗ trợ đăng ký · HarmonyAdmin</h2>
               <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-400/20 border border-emerald-200/40 text-emerald-100">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>Sẵn sàng
               </span>
             </div>
-            <p class="text-[11px] text-white/70 truncate">Chẩn đoán lỗi đăng ký, Turnstile CAPTCHA, OTP Gmail & tài khoản Google</p>
+            <p id="aiHeaderSubtitle" class="text-[11px] text-white/70 truncate">Chẩn đoán lỗi đăng ký, Turnstile CAPTCHA & OTP Gmail</p>
           </div>
         </div>
 
       </div>
 
-      <!-- Quick Issue Chips -->
+      <!-- Quick Prompt Chips (switches between Login Support & In-App AI) -->
       <div class="px-4 sm:px-6 py-2.5 border-b border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-        <button type="button" data-gemini-prompt="Tôi bị lỗi không xác minh được CAPTCHA Turnstile" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Lỗi CAPTCHA Turnstile</button>
-        <button type="button" data-gemini-prompt="Tại sao tôi không gửi được hoặc không nhận được mã OTP?" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Lỗi mã OTP Gmail</button>
-        <button type="button" data-gemini-prompt="Nút Đăng ký bằng tài khoản Google bị khóa mờ" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Nút Google bị khóa</button>
-        <button type="button" data-gemini-prompt="Lỗi nhập địa chỉ Gmail không hợp lệ" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Lỗi định dạng Gmail</button>
+        <div id="aiChipsSupport" class="flex items-center gap-2">
+          <button type="button" data-gemini-prompt="Tôi bị lỗi không xác minh được CAPTCHA Turnstile" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Lỗi CAPTCHA Turnstile</button>
+          <button type="button" data-gemini-prompt="Tại sao tôi không gửi được hoặc không nhận được mã OTP?" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Lỗi mã OTP Gmail</button>
+          <button type="button" data-gemini-prompt="Lỗi nhập địa chỉ Gmail không hợp lệ" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Lỗi định dạng Gmail</button>
+        </div>
+        <div id="aiChipsApp" class="hidden items-center gap-2">
+          <button type="button" data-gemini-prompt="Gợi ý cho mình 5 cái tên playlist nhạc chill thật hay" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Gợi ý tên playlist</button>
+          <button type="button" data-gemini-prompt="Viết giúp mình một đoạn mô tả ngắn cuốn hút cho bài hát ballad buồn" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Viết mô tả bài hát</button>
+          <button type="button" data-gemini-prompt="Gợi ý cách tối ưu cấu hình app_config.json cho App Music" class="glass-track-pill hover:bg-white/20 px-3 py-1.5 rounded-full text-[11px] text-white/90 whitespace-nowrap transition">Tư vấn cấu hình app</button>
+        </div>
         <button type="button" id="clearGeminiChatBtn" class="ml-auto glass-track-pill hover:bg-rose-400/20 px-3 py-1.5 rounded-full text-[11px] text-white/75 hover:text-rose-100 whitespace-nowrap transition inline-flex items-center gap-1">
           <i data-lucide="trash-2" class="w-3 h-3"></i><span>Xóa chat</span>
         </button>
@@ -990,7 +996,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="cfgLatestVersion" class="block text-xs font-medium text-white/80 mb-1.5">Phiên bản mới nhất</label>
-              <input id="cfgLatestVersion" type="text" placeholder="2.4.0" class="glass-input w-full px-3 py-2 rounded-2xl text-xs">
+              <input id="cfgLatestVersion" type="text" placeholder="2.7.0" class="glass-input w-full px-3 py-2 rounded-2xl text-xs">
             </div>
             <div>
               <label for="cfgMinVersion" class="block text-xs font-medium text-white/80 mb-1.5">Phiên bản tối thiểu</label>
@@ -1141,6 +1147,49 @@
         </div>
       </div>
 
+      <!-- KHO LƯU TRỮ NGOÀI TRÌNH DUYỆT (GOOGLE DRIVE CLOUD VAULT + TỆP RIÊNG) -->
+      <div class="liquid-glass p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-white text-crisp flex items-center gap-2">
+            <i data-lucide="cloud" class="w-4 h-4 text-cyan-200"></i>
+            <span>Kho lưu trữ ngoài trình duyệt</span>
+          </h2>
+          <span id="cloudVaultStatus" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white/80">Chưa đồng bộ</span>
+        </div>
+        <p class="text-xs text-white/75 leading-relaxed">
+          Lưu toàn bộ dữ liệu (bài hát, nghệ sĩ, tài khoản, cấu hình App Music) trực tiếp lên <strong class="text-white">Kho Google Drive riêng</strong> hoặc tệp Vault độc lập — không bị mất khi xóa hoặc đổi trình duyệt.
+        </p>
+        <div class="flex items-center justify-between gap-3 py-2 border-y border-white/10">
+          <div>
+            <div class="text-xs font-medium text-white">Tự động lưu lên Kho Cloud</div>
+            <div class="text-[11px] text-white/60">Tự đồng bộ mỗi khi bạn chỉnh sửa dữ liệu</div>
+          </div>
+          <label class="ios-glass-switch">
+            <input type="checkbox" id="cloudVaultAutoSync">
+            <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button id="cloudVaultSaveBtn" type="button" class="glass-btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>Lưu lên Kho Cloud</span>
+          </button>
+          <button id="cloudVaultLoadBtn" type="button" class="glass-btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i>
+            <span>Khôi phục từ Cloud</span>
+          </button>
+          <button id="saveFileVaultBtn" type="button" class="glass-btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium">
+            <i data-lucide="hard-drive-download" class="w-4 h-4"></i>
+            <span>Lưu tệp Kho riêng</span>
+          </button>
+          <label class="glass-btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer">
+            <i data-lucide="hard-drive-upload" class="w-4 h-4"></i>
+            <span>Mở tệp Kho riêng</span>
+            <input id="loadFileVaultInput" type="file" accept=".json,application/json" class="hidden">
+          </label>
+        </div>
+      </div>
+
       <div class="liquid-glass p-5 sm:p-6 rounded-3xl space-y-4">
         <h2 class="text-base font-semibold text-white text-crisp flex items-center gap-2">
           <i data-lucide="info" class="w-4 h-4 text-emerald-200"></i>
@@ -1152,7 +1201,7 @@
           </div>
           <div>
             <div class="text-sm font-bold text-white">HarmonyAdmin</div>
-            <div class="text-xs text-white/65">Phiên bản 2.4.0 · Giao diện Apple iOS 27 Liquid Glass</div>
+            <div class="text-xs text-white/65">Phiên bản 2.7.0 · Giao diện Apple iOS 27 Liquid Glass</div>
           </div>
         </div>
         <div class="space-y-2.5 text-xs">
@@ -1166,7 +1215,7 @@
           </div>
           <div class="flex items-center justify-between gap-3 py-1">
             <span class="text-white/65">Lưu trữ dữ liệu</span>
-            <span class="text-white font-medium text-right">Tự động trên trình duyệt (localStorage)</span>
+            <span class="text-white font-medium text-right">Trình duyệt + Kho Cloud (Google Drive) & Tệp Vault</span>
           </div>
           <div class="flex items-center justify-between gap-3 py-1">
             <span class="text-white/65">Hỗ trợ quản trị viên</span>
@@ -1375,36 +1424,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Add / Edit Playlist -->
-  <div id="playlistModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-md">
-    <div class="liquid-modal w-full max-w-lg rounded-3xl overflow-hidden fade-in max-h-[90vh] flex flex-col">
-      <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between shrink-0">
-        <h3 id="playlistModalTitle" class="text-base font-semibold text-white">Tạo danh sách phát mới</h3>
-        <button data-close-modal="playlistModal" class="p-1.5 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form id="playlistForm" class="p-5 space-y-4 overflow-y-auto flex-1">
-        <input type="hidden" id="playlistIdInput">
-        <div>
-          <label class="block text-xs font-medium text-white/85 mb-1.5">Tên danh sách phát *</label>
-          <input id="playlistNameInput" required type="text" placeholder="Ví dụ: Chill Cuối Tuần" class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-white/85 mb-1.5">Mô tả ngắn</label>
-          <textarea id="playlistDescInput" rows="2" placeholder="Giai điệu nhẹ nhàng thư giãn..." class="glass-input w-full px-3.5 py-2 rounded-2xl text-sm resize-none"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-white/85 mb-2">Chọn bài hát đưa vào Playlist</label>
-          <div id="playlistTrackCheckboxes" class="max-h-48 overflow-y-auto rounded-2xl border border-white/20 bg-white/[0.06] divide-y divide-white/10"></div>
-        </div>
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" data-close-modal="playlistModal" class="glass-btn-secondary px-4 py-2 rounded-full text-sm font-medium">Hủy</button>
-          <button type="submit" class="glass-btn-primary px-5 py-2 rounded-full text-sm font-semibold">Lưu Playlist</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- MODAL: Add / Edit Artist -->
   <div id="artistModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-md">
@@ -1565,7 +1584,7 @@
       }
 
       function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); if (window.__scheduleCloudVaultSync) window.__scheduleCloudVaultSync(); } catch (e) {}
       }
 
       function escapeHtml(str) {
@@ -1636,6 +1655,7 @@
         if (!activeBtn || !lens || !bar) return;
         const barRect = bar.getBoundingClientRect();
         const btnRect = activeBtn.getBoundingClientRect();
+        if (!barRect.width || !btnRect.width) return;
         const offsetX = btnRect.left - barRect.left - 5;
         lens.style.width = btnRect.width + 'px';
         lens.style.transform = `translateX(${offsetX}px) scale(1, 1)`;
@@ -1886,23 +1906,21 @@
         populateGenreFilter();
         populateArtistDatalist();
         renderTracksTable();
-        renderPlaylists();
         renderArtists();
         renderCharts();
         renderPlayer();
-        const _st = document.getElementById('synthToggle'); if (_st) _st.checked = !!state.settings.synthEnabled;
         const badge = document.getElementById('synthStatusBadge');
-        badge.textContent = state.settings.synthEnabled ? 'Bật' : 'Tắt';
-        badge.className = state.settings.synthEnabled ? 'font-semibold text-emerald-200' : 'font-semibold text-white/50';
+        if (badge) {
+          badge.textContent = state.settings.synthEnabled ? 'Bật' : 'Tắt';
+          badge.className = state.settings.synthEnabled ? 'font-semibold text-emerald-200' : 'font-semibold text-white/50';
+        }
         lucide.createIcons();
         requestAnimationFrame(updateNavLens);
       }
 
       function updateNavCounts() {
         const tc = document.getElementById('sidebarTrackCount');
-        const pc = document.getElementById('sidebarPlaylistCount');
         if (tc) tc.textContent = state.tracks.length;
-        if (pc) pc.textContent = state.playlists.length;
       }
 
       function renderKPIs() {
@@ -2137,42 +2155,6 @@
         lucide.createIcons({ nodes: [tbody] });
       }
 
-      function renderPlaylists() {
-        const grid = document.getElementById('playlistsGrid');
-        if (!grid) return;
-        if (!state.playlists.length) {
-          grid.innerHTML = `<div class="col-span-full py-12 text-center liquid-glass rounded-3xl text-white/75 text-sm">Chưa có danh sách phát nào.</div>`;
-          return;
-        }
-        grid.innerHTML = state.playlists.map(pl => {
-          const validTracks = pl.trackIds.map(id => state.tracks.find(t => t.id === id)).filter(Boolean);
-          const totalSec = validTracks.reduce((sum, t) => sum + parseDuration(t.duration), 0);
-          return `
-            <div class="liquid-glass liquid-glass-hover rounded-3xl overflow-hidden flex flex-col">
-              <div class="h-32 bg-gradient-to-br ${getGradient(pl.color)} p-4 flex flex-col justify-between relative border-b border-white/20">
-                <div class="relative flex items-start justify-between">
-                  <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/35 text-[11px] font-medium text-white">${validTracks.length} bài hát</span>
-                  <button data-play-playlist="${pl.id}" class="w-9 h-9 rounded-full bg-white/90 text-zinc-950 flex items-center justify-center shadow-lg hover:scale-105 transition" title="Phát playlist">
-                    <i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
-                  </button>
-                </div>
-                <div class="relative text-white font-bold text-lg truncate text-crisp">${escapeHtml(pl.name)}</div>
-              </div>
-              <div class="p-4 flex-1 flex flex-col justify-between gap-4">
-                <p class="text-xs text-white/80 leading-relaxed line-clamp-2">${escapeHtml(pl.description || 'Chưa có mô tả cho danh sách phát này.')}</p>
-                <div class="flex items-center justify-between pt-3 border-t border-white/15 text-xs text-white/75">
-                  <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>${formatDuration(totalSec)} phút</span>
-                  <div class="flex items-center gap-1">
-                    <button data-edit-playlist="${pl.id}" class="p-1.5 rounded-full hover:bg-white/20 text-white/80 hover:text-white transition" title="Chỉnh sửa"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                    <button data-delete-playlist="${pl.id}" class="p-1.5 rounded-full hover:bg-rose-400/25 text-white/80 hover:text-rose-200 transition" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-        lucide.createIcons({ nodes: [grid] });
-      }
 
       function renderArtists() {
         const grid = document.getElementById('artistsGrid');
@@ -2264,35 +2246,6 @@
         openModal('trackModal');
       }
 
-      function openPlaylistModal(playlistId = null) {
-        const isEdit = !!playlistId;
-        document.getElementById('playlistModalTitle').textContent = isEdit ? 'Chỉnh sửa danh sách phát' : 'Tạo danh sách phát mới';
-        let selectedIds = [];
-        if (isEdit) {
-          const pl = state.playlists.find(item => item.id === playlistId);
-          if (!pl) return;
-          document.getElementById('playlistIdInput').value = pl.id;
-          document.getElementById('playlistNameInput').value = pl.name;
-          document.getElementById('playlistDescInput').value = pl.description || '';
-          selectedIds = pl.trackIds || [];
-        } else {
-          document.getElementById('playlistForm').reset();
-          document.getElementById('playlistIdInput').value = '';
-        }
-        const box = document.getElementById('playlistTrackCheckboxes');
-        box.innerHTML = !state.tracks.length
-          ? `<div class="p-3 text-xs text-white/65">Chưa có bài hát nào để chọn.</div>`
-          : state.tracks.map(t => `
-            <label class="flex items-center gap-3 px-3.5 py-2.5 hover:bg-white/[0.08] cursor-pointer">
-              <input type="checkbox" name="plTrack" value="${t.id}" ${selectedIds.includes(t.id) ? 'checked' : ''} class="w-4 h-4 rounded accent-emerald-300">
-              <div class="min-w-0 flex-1">
-                <div class="text-xs font-medium text-white truncate">${escapeHtml(t.title)}</div>
-                <div class="text-[11px] text-white/65 truncate">${escapeHtml(t.artist)} · ${escapeHtml(t.duration)}</div>
-              </div>
-            </label>
-          `).join('');
-        openModal('playlistModal');
-      }
 
       function openArtistModal(artistId = null) {
         const isEdit = !!artistId;
@@ -2320,7 +2273,6 @@
       });
       document.getElementById('goToTracksBtn').addEventListener('click', () => switchTab('tracks'));
       document.getElementById('globalAddTrackBtn').addEventListener('click', () => openTrackModal());
-      document.getElementById('openAddPlaylistBtn')?.addEventListener('click', () => openPlaylistModal());
       document.getElementById('openAddArtistBtn').addEventListener('click', () => openArtistModal());
 
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
@@ -2373,21 +2325,6 @@
         saveState(); closeModal('trackModal'); renderAll();
       });
 
-      document.getElementById('playlistForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const id = document.getElementById('playlistIdInput').value;
-        const name = document.getElementById('playlistNameInput').value.trim();
-        const description = document.getElementById('playlistDescInput').value.trim();
-        const trackIds = [...document.querySelectorAll('input[name="plTrack"]:checked')].map(el => el.value);
-        if (id) {
-          const idx = state.playlists.findIndex(p => p.id === id);
-          if (idx >= 0) { state.playlists[idx] = { ...state.playlists[idx], name, description, trackIds }; showToast(`Đã cập nhật playlist "${name}"`); }
-        } else {
-          state.playlists.unshift({ id: uid('p'), name, description, trackIds, color: state.playlists.length % GRADIENTS.length });
-          showToast(`Đã tạo playlist "${name}"`);
-        }
-        saveState(); closeModal('playlistModal'); renderAll();
-      });
 
       document.getElementById('artistForm').addEventListener('submit', e => {
         e.preventDefault();
@@ -2437,27 +2374,6 @@
           });
           return;
         }
-        const playPlBtn = e.target.closest('[data-play-playlist]');
-        if (playPlBtn) {
-          const pl = state.playlists.find(item => item.id === playPlBtn.dataset.playPlaylist);
-          const firstValid = pl?.trackIds.find(id => state.tracks.some(t => t.id === id));
-          if (firstValid) { startPlayback(firstValid, true); showToast(`Đang phát playlist "${pl.name}"`); }
-          else showToast('Playlist này chưa có bài hát nào', 'info');
-          return;
-        }
-        const editPlBtn = e.target.closest('[data-edit-playlist]');
-        if (editPlBtn) { openPlaylistModal(editPlBtn.dataset.editPlaylist); return; }
-        const delPlBtn = e.target.closest('[data-delete-playlist]');
-        if (delPlBtn) {
-          const pid = delPlBtn.dataset.deletePlaylist;
-          const pl = state.playlists.find(item => item.id === pid);
-          if (!pl) return;
-          openConfirm('Xóa danh sách phát?', `Xác nhận xóa playlist "${pl.name}"?`, () => {
-            state.playlists = state.playlists.filter(item => item.id !== pid);
-            saveState(); renderAll(); showToast(`Đã xóa playlist "${pl.name}"`, 'info');
-          });
-          return;
-        }
         const editArtBtn = e.target.closest('[data-edit-artist]');
         if (editArtBtn) { openArtistModal(editArtBtn.dataset.editArtist); return; }
         const delArtBtn = e.target.closest('[data-delete-artist]');
@@ -2490,12 +2406,6 @@
         volume = Number(e.target.value) / 100; if (volume > 0 && isMuted) isMuted = false; renderPlayer();
       });
 
-      document.getElementById('synthToggle')?.addEventListener('change', e => {
-        state.settings.synthEnabled = e.target.checked;
-        if (!state.settings.synthEnabled) stopSynth();
-        else if (isPlaying) { const t = getCurrentTrack(); if (t) startSynth(t.genre); }
-        saveState(); renderAll();
-      });
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2750,7 +2660,7 @@
       const DEFAULT_APP_CONFIG = {
         branding: { appName: 'HarmonyMusic', appIconUrl: '' },
         maintenance: { enabled: false, message: 'Hệ thống đang nâng cấp máy chủ, vui lòng quay lại sau ít phút.' },
-        version: { latest: '2.4.0', minSupported: '2.0.0', forceUpdate: false, updateUrl: 'https://example.com/update' },
+        version: { latest: '2.7.0', minSupported: '2.0.0', forceUpdate: false, updateUrl: 'https://example.com/update' },
         features: { losslessStreaming: true, offlineDownload: true, realtimeLyrics: true, allowSignup: true, showAds: false },
         streaming: { defaultQuality: '320kbps' },
         announcement: { enabled: false, title: 'Kho nhạc mới cập nhật', body: 'Thưởng thức các bản phối chất lượng cao mới nhất tuần này!' },
@@ -3017,8 +2927,9 @@
       });
 
       // Google Gemini AI Registration Support Page (Gemini 3+ Free Model Auto-Selector)
-      const BACKEND_API_URL = 'https://script.google.com/macros/s/AKfycbw0vkUi_SZCMeel1ywaa_8Qy3mUCpHjoOaTz1RTamCswHde7G5JpgixPo8q4Q5NExfq/exec';
+      const BACKEND_API_URL = 'https://script.google.com/macros/s/AKfycbx1O9F9CFvBb2rLr1tTg9I2nWntCzW_HtYhd5D2QEb4hVSIEx0equozLe6ayivn5RN1/exec';
       let geminiWelcomeShown = false;
+      let appAiHistory = [];
       const FREE_GEMINI_MODELS = [
         'gemini-3.8-flash',
         'gemini-3.6-flash',
@@ -3042,6 +2953,10 @@
 
         const avatar = isUser
           ? ''
+          : supportOpenedFromApp
+          ? `<div class="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 border border-white/45 flex items-center justify-center shrink-0 mb-1 shadow">
+               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-white"></i>
+             </div>`
           : `<div class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/45 flex items-center justify-center shrink-0 mb-1 shadow">
                <i data-lucide="headset" class="w-3.5 h-3.5 text-white"></i>
              </div>`;
@@ -3083,7 +2998,7 @@
       async function callSupportBackend(userText, imageObj = null) {
         if (!BACKEND_API_URL) throw new Error('BACKEND_NOT_CONFIGURED');
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 12000);
+        const timer = setTimeout(() => ctrl.abort(), 25000);
         try {
           const res = await fetch(BACKEND_API_URL, {
             method: 'POST',
@@ -3091,12 +3006,22 @@
             credentials: 'omit',
             signal: ctrl.signal,
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'support_chat',
-              message: userText,
-              lang: window.__HARMONY_LANG || 'vi',
-              image: imageObj ? { mimeType: imageObj.mimeType, base64: imageObj.base64 } : null
-            })
+            body: JSON.stringify(
+              supportOpenedFromApp
+                ? {
+                    action: 'app_chat',
+                    message: userText,
+                    lang: window.__HARMONY_LANG || 'vi',
+                    history: appAiHistory.slice(-10),
+                    image: imageObj ? { mimeType: imageObj.mimeType, base64: imageObj.base64 } : null
+                  }
+                : {
+                    action: 'support_chat',
+                    message: userText,
+                    lang: window.__HARMONY_LANG || 'vi',
+                    image: imageObj ? { mimeType: imageObj.mimeType, base64: imageObj.base64 } : null
+                  }
+            )
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const rawText = await res.text();
@@ -3136,6 +3061,11 @@
           if (BACKEND_API_URL) {
             const { reply, model } = await callSupportBackend(userText, imageObj);
             removeTyping();
+            if (supportOpenedFromApp && reply) {
+              appAiHistory.push({ role: 'user', text: userText || '[Ảnh đính kèm]' });
+              appAiHistory.push({ role: 'model', text: reply });
+              if (appAiHistory.length > 20) appAiHistory = appAiHistory.slice(-20);
+            }
             appendGeminiBubble('assistant', reply, `Model: ${model}`);
             return;
           }
@@ -3144,7 +3074,19 @@
           appendGeminiBubble('assistant', getBuiltInRegistrationHelp(userText), 'Trợ lý hỗ trợ nhanh');
         } catch (err) {
           removeTyping();
-          appendGeminiBubble('assistant', getBuiltInRegistrationHelp(userText), 'Trợ lý hỗ trợ nhanh');
+          if (supportOpenedFromApp) {
+            const reason =
+              err && err.name === 'AbortError'
+                ? 'Hết thời gian chờ (25 giây) từ Google Apps Script.'
+                : err && err.message === 'INVALID_JSON'
+                ? 'Apps Script trả về trang không phải JSON (kiểm tra quyền triển khai Web App đã chọn "Bất kỳ ai" chưa).'
+                : err && err.message === 'EMPTY_REPLY'
+                ? 'Backend trả về phản hồi trống (kiểm tra đã dán bản Code.gs có hàm handleAppChat và triển khai phiên bản mới chưa).'
+                : 'Không thể kết nối backend AI (' + ((err && err.message) || 'Failed to fetch') + ').';
+            appendGeminiBubble('assistant', '⚠️ Chưa nhận được phản hồi từ AI trong app: ' + reason, 'Lỗi kết nối AI');
+          } else {
+            appendGeminiBubble('assistant', getBuiltInRegistrationHelp(userText), 'Trợ lý hỗ trợ nhanh');
+          }
         } finally {
           removeTyping();
           sendBtn.disabled = false;
@@ -3153,7 +3095,10 @@
 
       let supportOpenedFromApp = false;
 
+      let lastAiMode = null;
+
       function openAiChatPage(fromMainApp) {
+        const mode = fromMainApp ? 'app' : 'support';
         supportOpenedFromApp = !!fromMainApp;
         document.body.classList.add('gemini-open');
         if (fromMainApp) {
@@ -3163,12 +3108,50 @@
           document.getElementById('loginScreen').classList.add('hidden');
           document.getElementById('openGeminiSupportBtn').classList.add('hidden');
         }
+
+        // Update UI branding, icon, chips, and placeholder for the active AI mode
+        const hTitle = document.getElementById('aiHeaderTitle');
+        const hSub = document.getElementById('aiHeaderSubtitle');
+        const hIconBox = document.getElementById('aiHeaderIconBox');
+        const hIcon = document.getElementById('aiHeaderIcon');
+        const chipsSup = document.getElementById('aiChipsSupport');
+        const chipsApp = document.getElementById('aiChipsApp');
+        const chatInput = document.getElementById('geminiChatInput');
+
+        if (fromMainApp) {
+          if (hTitle) hTitle.textContent = 'Trợ lý AI · HarmonyAdmin';
+          if (hSub) hSub.textContent = 'Trò chuyện tự do, ý tưởng nhạc, viết lời & cấu hình app';
+          if (hIconBox) hIconBox.className = 'w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 border border-white/55 flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(167,139,250,0.45)]';
+          if (hIcon) hIcon.setAttribute('data-lucide', 'sparkles');
+          if (chipsSup) { chipsSup.classList.add('hidden'); chipsSup.classList.remove('flex'); }
+          if (chipsApp) { chipsApp.classList.remove('hidden'); chipsApp.classList.add('flex'); }
+          if (chatInput) chatInput.placeholder = 'Nhắn gì cũng được hoặc gửi ảnh...';
+        } else {
+          if (hTitle) hTitle.textContent = 'Hỗ trợ đăng ký · HarmonyAdmin';
+          if (hSub) hSub.textContent = 'Chẩn đoán lỗi đăng ký, Turnstile CAPTCHA & OTP Gmail';
+          if (hIconBox) hIconBox.className = 'w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/55 flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(52,211,153,0.4)]';
+          if (hIcon) hIcon.setAttribute('data-lucide', 'headset');
+          if (chipsApp) { chipsApp.classList.add('hidden'); chipsApp.classList.remove('flex'); }
+          if (chipsSup) { chipsSup.classList.remove('hidden'); chipsSup.classList.add('flex'); }
+          if (chatInput) chatInput.placeholder = 'Mô tả lỗi đăng ký hoặc gửi ảnh chụp màn hình...';
+        }
+
         const page = document.getElementById('geminiSupportPage');
         page.classList.remove('hidden');
         page.classList.add('flex');
-        if (!geminiWelcomeShown) {
+
+        if (!geminiWelcomeShown || lastAiMode !== mode) {
+          const msgBox = document.getElementById('geminiChatMessages');
+          if (msgBox) msgBox.innerHTML = '';
           geminiWelcomeShown = true;
-          appendGeminiBubble('assistant', 'Xin chào! Mình là bộ phận hỗ trợ đăng ký của HarmonyAdmin. Bạn đang gặp lỗi với CAPTCHA, mã OTP, Gmail hay cần tư vấn sử dụng web? Hãy chọn gợi ý nhanh ở trên hoặc mô tả vấn đề để mình hỗ trợ nhé!', 'Sẵn sàng hỗ trợ');
+          lastAiMode = mode;
+          appendGeminiBubble(
+            'assistant',
+            fromMainApp
+              ? 'Xin chào! Mình là trợ lý AI riêng trong HarmonyAdmin. Bạn có thể trò chuyện tự do, hỏi bất kỳ chủ đề nào, nhờ lên ý tưởng nhạc, viết lời/mô tả bài hát hoặc hỗ trợ chỉnh cấu hình app nhé!'
+              : 'Xin chào! Mình là bộ phận hỗ trợ đăng ký của HarmonyAdmin. Bạn đang gặp lỗi với CAPTCHA, mã OTP, Gmail hay cần tư vấn sử dụng web? Hãy chọn gợi ý nhanh ở trên hoặc mô tả vấn đề để mình hỗ trợ nhé!',
+            fromMainApp ? 'Trợ lý AI' : 'Sẵn sàng hỗ trợ'
+          );
         }
         lucide.createIcons({ nodes: [page] });
       }
@@ -3291,7 +3274,14 @@
       document.getElementById('clearGeminiChatBtn').addEventListener('click', () => {
         document.getElementById('geminiChatMessages').innerHTML = '';
         geminiWelcomeShown = true;
-        appendGeminiBubble('assistant', 'Đã làm mới cuộc trò chuyện. Bạn cần mình hỗ trợ lỗi đăng ký nào?', 'Sẵn sàng hỗ trợ');
+        if (supportOpenedFromApp) appAiHistory = [];
+        appendGeminiBubble(
+          'assistant',
+          supportOpenedFromApp
+            ? 'Đã làm mới cuộc trò chuyện. Bạn muốn trò chuyện hay nhờ mình giúp gì tiếp nào?'
+            : 'Đã làm mới cuộc trò chuyện. Bạn cần mình hỗ trợ lỗi đăng ký nào?',
+          supportOpenedFromApp ? 'Trợ lý AI' : 'Sẵn sàng hỗ trợ'
+        );
       });
 
       document.querySelectorAll('[data-gemini-prompt]').forEach(btn => {
@@ -3530,11 +3520,252 @@
       // (e.g. VN -> vi, CN/TW/HK/MO/SG -> zh, US/GB/... -> en, JP -> ja, KR -> ko)
       // ============================================================
       // Draggable iOS 27 Liquid Glass Switch Controller (hold & slide thumb smoothly!)
+      // KHO LƯU TRỮ NGOÀI TRÌNH DUYỆT (GOOGLE DRIVE CLOUD VAULT + FILE VAULT)
+      (function initCloudVault() {
+        const AUTO_KEY = 'harmony_cloud_vault_auto_v1';
+        const statusEl = document.getElementById('cloudVaultStatus');
+        const autoEl = document.getElementById('cloudVaultAutoSync');
+        const saveBtn = document.getElementById('cloudVaultSaveBtn');
+        const loadBtn = document.getElementById('cloudVaultLoadBtn');
+        const fileSaveBtn = document.getElementById('saveFileVaultBtn');
+        const fileLoadInput = document.getElementById('loadFileVaultInput');
+        if (!statusEl || !saveBtn || !loadBtn) return;
+
+        let autoSyncTimer = null;
+
+        function setVaultStatus(text, tone = 'neutral') {
+          statusEl.textContent = text;
+          statusEl.className =
+            tone === 'ok'
+              ? 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100'
+              : tone === 'busy'
+              ? 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-100'
+              : tone === 'err'
+              ? 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-rose-400/20 border border-rose-300/40 text-rose-100'
+              : 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white/80';
+        }
+
+        function buildVaultSnapshot() {
+          let accounts = [];
+          let appConfig = null;
+          try { accounts = JSON.parse(localStorage.getItem('harmony_admin_accounts_v1') || '[]'); } catch (e) {}
+          try { appConfig = JSON.parse(localStorage.getItem('harmony_music_app_remote_config_v1') || 'null'); } catch (e) {}
+          return {
+            state: JSON.parse(JSON.stringify(state)),
+            accounts: Array.isArray(accounts) ? accounts : [],
+            appConfig: appConfig,
+            savedAt: new Date().toISOString()
+          };
+        }
+
+        function applyVaultSnapshot(vault) {
+          if (!vault || typeof vault !== 'object') return false;
+          const nextState = vault.state || (Array.isArray(vault.tracks) ? vault : null);
+          if (nextState && Array.isArray(nextState.tracks) && Array.isArray(nextState.artists)) {
+            state = {
+              tracks: nextState.tracks,
+              playlists: Array.isArray(nextState.playlists) ? nextState.playlists : [],
+              artists: nextState.artists,
+              settings: { synthEnabled: true, ...(nextState.settings || {}) }
+            };
+            saveState();
+          }
+          if (Array.isArray(vault.accounts)) {
+            try { localStorage.setItem('harmony_admin_accounts_v1', JSON.stringify(vault.accounts)); } catch (e) {}
+            if (typeof renderAccounts === 'function') renderAccounts();
+          }
+          if (vault.appConfig && typeof vault.appConfig === 'object') {
+            try { localStorage.setItem('harmony_music_app_remote_config_v1', JSON.stringify(vault.appConfig)); } catch (e) {}
+            if (typeof loadAppConfig === 'function') {
+              try { loadAppConfig(); } catch (e) {}
+            }
+            if (typeof syncAppConfigUI === 'function') {
+              try { syncAppConfigUI(); } catch (e) {}
+            }
+          }
+          renderAll();
+          return true;
+        }
+
+        function fmtTime(iso) {
+          try {
+            const d = iso ? new Date(iso) : new Date();
+            return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+          } catch (e) {
+            return '';
+          }
+        }
+
+        async function saveToCloud(silent = false) {
+          if (typeof BACKEND_API_URL === 'undefined' || !BACKEND_API_URL) {
+            setVaultStatus('Thiếu URL backend', 'err');
+            return;
+          }
+          setVaultStatus('Đang lưu...', 'busy');
+          saveBtn.disabled = true;
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 15000);
+          try {
+            const res = await fetch(BACKEND_API_URL, {
+              method: 'POST',
+              redirect: 'follow',
+              credentials: 'omit',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'save_vault', vault: buildVaultSnapshot() }),
+              signal: ctrl.signal
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+              setVaultStatus('Đã lưu lúc ' + fmtTime(data.updatedAt), 'ok');
+              if (!silent) showToast('Đã lưu toàn bộ dữ liệu lên Kho Google Drive!', 'success');
+            } else {
+              const msg = (data && data.message) || 'Cần cập nhật Code.gs mới để dùng Kho Cloud';
+              setVaultStatus('Chưa cập nhật backend', 'err');
+              if (!silent) showToast(msg, 'error');
+            }
+          } catch (err) {
+            setVaultStatus('Lỗi kết nối Cloud', 'err');
+            if (!silent) showToast('Không thể kết nối Kho Cloud. Bạn vẫn có thể dùng Lưu tệp Kho riêng.', 'error');
+          } finally {
+            clearTimeout(timer);
+            saveBtn.disabled = false;
+          }
+        }
+
+        async function loadFromCloud() {
+          if (typeof BACKEND_API_URL === 'undefined' || !BACKEND_API_URL) {
+            setVaultStatus('Thiếu URL backend', 'err');
+            return;
+          }
+          setVaultStatus('Đang tải...', 'busy');
+          loadBtn.disabled = true;
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 15000);
+          try {
+            const res = await fetch(BACKEND_API_URL, {
+              method: 'POST',
+              redirect: 'follow',
+              credentials: 'omit',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'load_vault' }),
+              signal: ctrl.signal
+            });
+            const data = await res.json();
+            if (data && data.ok && data.vault) {
+              const ok = applyVaultSnapshot(data.vault);
+              if (ok) {
+                setVaultStatus('Đã khôi phục ' + fmtTime(data.updatedAt), 'ok');
+                showToast('Đã khôi phục toàn bộ dữ liệu từ Kho Google Drive!', 'success');
+              } else {
+                setVaultStatus('Dữ liệu trống', 'err');
+              }
+            } else {
+              setVaultStatus('Chưa có bản lưu', 'neutral');
+              showToast((data && data.message) || 'Chưa có bản sao lưu trên Kho Cloud.', 'info');
+            }
+          } catch (err) {
+            setVaultStatus('Lỗi kết nối Cloud', 'err');
+            showToast('Không thể đọc Kho Cloud lúc này.', 'error');
+          } finally {
+            clearTimeout(timer);
+            loadBtn.disabled = false;
+          }
+        }
+
+        // Auto-sync preference
+        if (autoEl) {
+          try { autoEl.checked = localStorage.getItem(AUTO_KEY) === '1'; } catch (e) {}
+          autoEl.addEventListener('change', () => {
+            try { localStorage.setItem(AUTO_KEY, autoEl.checked ? '1' : '0'); } catch (e) {}
+            if (autoEl.checked) saveToCloud(false);
+          });
+        }
+
+        // Hook saveState for optional auto-backup
+        const _origSaveState = window.saveState || saveState;
+        if (typeof _origSaveState === 'function') {
+          window.__scheduleCloudVaultSync = () => {
+            if (!autoEl || !autoEl.checked) return;
+            clearTimeout(autoSyncTimer);
+            autoSyncTimer = setTimeout(() => saveToCloud(true), 2500);
+          };
+        }
+
+        saveBtn.addEventListener('click', () => saveToCloud(false));
+        loadBtn.addEventListener('click', () => {
+          openConfirm('Khôi phục từ Kho Cloud?', 'Dữ liệu hiện tại trên trình duyệt sẽ được thay bằng bản lưu trong Kho Google Drive.', () => {
+            loadFromCloud();
+          });
+        });
+
+        // Direct File Vault Save (File System Access API + Download fallback)
+        if (fileSaveBtn) {
+          fileSaveBtn.addEventListener('click', async () => {
+            const content = JSON.stringify({
+              app: 'HarmonyAdmin',
+              type: 'full-vault',
+              version: 1,
+              updatedAt: new Date().toISOString(),
+              data: buildVaultSnapshot()
+            }, null, 2);
+            try {
+              if (window.showSaveFilePicker) {
+                const handle = await window.showSaveFilePicker({
+                  suggestedName: 'harmony-admin-vault.json',
+                  types: [{ description: 'HarmonyAdmin Vault JSON', accept: { 'application/json': ['.json'] } }]
+                });
+                const writable = await handle.createWritable();
+                await writable.write(content);
+                await writable.close();
+                setVaultStatus('Đã lưu tệp riêng', 'ok');
+                showToast('Đã lưu trực tiếp vào tệp Kho riêng!', 'success');
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+            const blob = new Blob([content], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `harmony-admin-vault-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            setVaultStatus('Đã tải tệp riêng', 'ok');
+            showToast('Đã tải tệp Kho riêng về máy!', 'success');
+          });
+        }
+
+        if (fileLoadInput) {
+          fileLoadInput.addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+              try {
+                const parsed = JSON.parse(String(ev.target.result || '{}'));
+                const vault = parsed.data || parsed;
+                if (applyVaultSnapshot(vault)) {
+                  setVaultStatus('Đã mở tệp riêng', 'ok');
+                  showToast('Đã khôi phục toàn bộ dữ liệu từ tệp Kho riêng!', 'success');
+                } else {
+                  throw new Error('Invalid');
+                }
+              } catch (err) {
+                showToast('Tệp Kho riêng không hợp lệ!', 'error');
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+          });
+        }
+      })();
+
       (function initDraggableGlassSwitches() {
         const TRACK_W = 44;
-        const THUMB_W_DRAG = 38;
-        const MIN_X_DRAG = -5; // overhangs left edge symmetrically when held
-        const MAX_X_DRAG = TRACK_W - THUMB_W_DRAG + 1; // 7px -> overhangs right edge symmetrically
+        const THUMB_W_DRAG = 32;
+        const MIN_X_DRAG = -3; // subtle symmetric overhang when held
+        const MAX_X_DRAG = 9;
 
         document.querySelectorAll('.ios-glass-switch').forEach((label) => {
           const input = label.querySelector('input[type="checkbox"]');
@@ -3698,10 +3929,6 @@
             'Thao tác': '操作',
             'Không tìm thấy bài hát phù hợp': '未找到匹配的歌曲',
             'Thử thay đổi bộ lọc tìm kiếm hoặc thêm bài hát mới.': '请尝试更改筛选条件或添加新歌曲。',
-            'Bộ sưu tập & Danh sách phát': '精选与歌单',
-            'Quản lý playlist nổi bật hiển thị trên ứng dụng người dùng': '管理在用户应用中展示的精选歌单',
-            'Tạo danh sách phát': '创建歌单',
-            'Tạo danh sách phát mới': '创建新歌单',
             'Mở khóa Tinh chỉnh App': '解锁应用远程配置',
             'Nhập mật khẩu để vào mục Tinh chỉnh *': '输入密码以进入远程配置 *',
             'Nhập mật khẩu mở khóa...': '输入解锁密码...',
@@ -3749,7 +3976,6 @@
             'Xuất dữ liệu JSON': '导出 JSON 数据',
             'Nhập dữ liệu JSON': '导入 JSON 数据',
             'Khôi phục dữ liệu mẫu': '恢复示例数据',
-            'Cài đặt trình phát': '播放器设置',
             'Phát giai điệu mô phỏng (Web Audio API)': '模拟旋律播放 (Web Audio API)',
             'Chưa chọn bài hát': '未选择歌曲',
             'Chọn bài để phát thử': '选择歌曲试听',
@@ -3757,7 +3983,6 @@
             'Hủy bỏ': '取消',
             'Xác nhận': '确认',
             'Lưu bài hát': '保存歌曲',
-            'Lưu Playlist': '保存歌单',
             'Lưu nghệ sĩ': '保存歌手',
             'Chọn tài khoản Google': '选择 Google 账号',
             'Tiếp tục với Google': '使用 Google 继续',
@@ -3770,7 +3995,6 @@
             'Tên bài hát *': '歌曲名称 *',
             'Nghệ sĩ *': '歌手 *',
             'Thời lượng (phút:giây) *': '时长（分:秒）*',
-            'Tên danh sách phát *': '歌单名称 *',
             'Tên nghệ sĩ *': '歌手名称 *',
             'Mô tả ngắn': '简短描述',
             'Phong cách chính': '主要风格',
@@ -3851,10 +4075,6 @@
             'Thao tác': 'Actions',
             'Không tìm thấy bài hát phù hợp': 'No matching tracks found',
             'Thử thay đổi bộ lọc tìm kiếm hoặc thêm bài hát mới.': 'Try adjusting filters or add a new track.',
-            'Bộ sưu tập & Danh sách phát': 'Collections & Playlists',
-            'Quản lý playlist nổi bật hiển thị trên ứng dụng người dùng': 'Manage featured playlists in the user app',
-            'Tạo danh sách phát': 'Create playlist',
-            'Tạo danh sách phát mới': 'Create new playlist',
             'Mở khóa Tinh chỉnh App': 'Unlock App Remote Config',
             'Nhập mật khẩu để vào mục Tinh chỉnh *': 'Enter password to unlock App Config *',
             'Nhập mật khẩu mở khóa...': 'Enter unlock password...',
@@ -3902,7 +4122,6 @@
             'Xuất dữ liệu JSON': 'Export JSON',
             'Nhập dữ liệu JSON': 'Import JSON',
             'Khôi phục dữ liệu mẫu': 'Restore sample data',
-            'Cài đặt trình phát': 'Player Settings',
             'Phát giai điệu mô phỏng (Web Audio API)': 'Synth audio preview (Web Audio API)',
             'Chưa chọn bài hát': 'No track selected',
             'Chọn bài để phát thử': 'Select a track to preview',
@@ -3910,7 +4129,6 @@
             'Hủy bỏ': 'Cancel',
             'Xác nhận': 'Confirm',
             'Lưu bài hát': 'Save track',
-            'Lưu Playlist': 'Save playlist',
             'Lưu nghệ sĩ': 'Save artist',
             'Chọn tài khoản Google': 'Choose a Google account',
             'Tiếp tục với Google': 'Continue with Google',
@@ -3923,7 +4141,6 @@
             'Tên bài hát *': 'Track title *',
             'Nghệ sĩ *': 'Artist *',
             'Thời lượng (phút:giây) *': 'Duration (mm:ss) *',
-            'Tên danh sách phát *': 'Playlist name *',
             'Tên nghệ sĩ *': 'Artist name *',
             'Mô tả ngắn': 'Short description',
             'Phong cách chính': 'Primary genre',
