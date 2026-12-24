@@ -173,34 +173,39 @@
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
+      overflow: visible !important;
     }
     #navActiveLens {
       position: absolute;
-      top: 5px;
-      bottom: 5px;
+      top: 4px;
+      bottom: 4px;
       left: 5px;
       border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.18) 100%);
-      backdrop-filter: blur(8px) saturate(190%) brightness(1.22);
-      -webkit-backdrop-filter: blur(8px) saturate(190%) brightness(1.22);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.10) 55%, rgba(255, 255, 255, 0.22) 100%);
+      backdrop-filter: blur(10px) saturate(195%) brightness(1.22);
+      -webkit-backdrop-filter: blur(10px) saturate(195%) brightness(1.22);
+      border: 1.25px solid rgba(255, 255, 255, 0.78);
       box-shadow:
-        0 6px 20px -4px rgba(0, 0, 0, 0.30),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.88),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.25);
-      transition: transform 0.38s cubic-bezier(0.22, 1.28, 0.36, 1), width 0.34s var(--ios-spring), box-shadow 0.2s ease, background 0.2s ease;
+        0 6px 22px -4px rgba(0, 0, 0, 0.28),
+        0 0 10px rgba(255, 255, 255, 0.22),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92),
+        inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.28);
+      transition: transform 0.38s cubic-bezier(0.22, 1.32, 0.36, 1), width 0.34s var(--ios-spring), box-shadow 0.18s ease, background 0.18s ease;
       pointer-events: none;
       will-change: transform;
       z-index: 0;
     }
     #navActiveLens.dragging {
-      transition: box-shadow 0.16s ease, background 0.16s ease !important;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.10) 55%, rgba(255, 255, 255, 0.24) 100%);
+      transition: box-shadow 0.14s ease, background 0.14s ease !important;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 52%, rgba(255, 255, 255, 0.26) 100%);
+      backdrop-filter: blur(5px) saturate(210%) brightness(1.26);
+      -webkit-backdrop-filter: blur(5px) saturate(210%) brightness(1.26);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
       box-shadow:
-        0 10px 28px -4px rgba(0, 0, 0, 0.36),
-        0 0 18px rgba(255, 255, 255, 0.26),
-        inset 0 2px 2px rgba(255, 255, 255, 0.95),
-        inset 0 -1.5px 2px rgba(255, 255, 255, 0.35);
+        0 16px 38px -4px rgba(0, 0, 0, 0.38),
+        0 0 26px rgba(255, 255, 255, 0.42),
+        inset 0 2px 3px rgba(255, 255, 255, 0.98),
+        inset 0 -2px 2px rgba(255, 255, 255, 0.40);
     }
 
     .tg-nav-btn {
@@ -214,6 +219,7 @@
     }
     .tg-nav-btn.active {
       color: #ffffff;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.45);
     }
     .tg-nav-btn.active i {
       transform: scale(1.06);
@@ -224,8 +230,8 @@
       color: #ffffff;
     }
     .tg-nav-btn.active .tg-badge {
-      background: rgba(56, 189, 248, 0.34);
-      border-color: rgba(186, 230, 253, 0.55);
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.62);
     }
 
     /* Smooth 60FPS full-screen Liquid Glass sheet (iOS 27 Sheet) */
@@ -346,6 +352,100 @@
     @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
     .fade-in { animation: fadeIn 0.26s var(--ios-spring); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    /* APPLE iOS 27 DRAGGABLE LIQUID GLASS TOGGLE SWITCH (matches reference video) */
+    .ios-glass-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .ios-glass-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+    .ios-switch-track {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      overflow: visible;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.14),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.20);
+      transition: background 0.26s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .ios-glass-switch input:checked + .ios-switch-track {
+      background: linear-gradient(180deg, #34d35e 0%, #24be50 100%);
+      border-color: rgba(167, 243, 208, 0.55);
+      box-shadow:
+        0 0 14px rgba(52, 199, 89, 0.32),
+        inset 0 2px 5px rgba(0, 0, 0, 0.10);
+    }
+    .ios-glass-switch.switch-rose input:checked + .ios-switch-track {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      border-color: rgba(254, 205, 211, 0.55);
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.32), inset 0 2px 5px rgba(0, 0, 0, 0.10);
+    }
+    .ios-glass-switch.switch-amber input:checked + .ios-switch-track {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      border-color: rgba(254, 240, 138, 0.55);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.32), inset 0 2px 5px rgba(0, 0, 0, 0.10);
+    }
+    .ios-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 23px;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 247, 252, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 3px 8px rgba(0, 0, 0, 0.22),
+        0 1px 2px rgba(0, 0, 0, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 1);
+      transform: translateX(0px);
+      transition: transform 0.32s cubic-bezier(0.24, 1.24, 0.38, 1),
+                  width 0.18s ease, height 0.18s ease, top 0.18s ease,
+                  background 0.16s ease, box-shadow 0.16s ease;
+      pointer-events: none;
+      will-change: transform, width;
+    }
+    .ios-glass-switch input:checked + .ios-switch-track .ios-switch-thumb {
+      transform: translateX(15px);
+    }
+    .ios-glass-switch.is-dragging .ios-switch-track {
+      transition: none !important;
+    }
+    .ios-glass-switch.is-dragging .ios-switch-thumb {
+      transition: width 0.14s cubic-bezier(0.22, 1.32, 0.36, 1), height 0.14s cubic-bezier(0.22, 1.32, 0.36, 1), top 0.14s cubic-bezier(0.22, 1.32, 0.36, 1), background 0.14s ease, box-shadow 0.14s ease !important;
+      width: 38px;
+      height: 28px;
+      top: -3px;
+      z-index: 20;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.18) 52%, rgba(255, 255, 255, 0.40) 100%);
+      backdrop-filter: blur(5px) saturate(210%) brightness(1.24);
+      -webkit-backdrop-filter: blur(5px) saturate(210%) brightness(1.24);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.34),
+        0 0 14px rgba(255, 255, 255, 0.36),
+        inset 0 1.5px 2.5px rgba(255, 255, 255, 1),
+        inset 0 -1.5px 2.5px rgba(255, 255, 255, 0.46);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col text-white selection:bg-cyan-400/35 selection:text-white">
@@ -870,9 +970,9 @@
               <div class="text-xs font-medium text-white">Chế độ bảo trì (Maintenance)</div>
               <div class="text-[11px] text-white/60">Tạm khóa app phía người dùng để nâng cấp server</div>
             </div>
-            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-              <input type="checkbox" id="cfgMaintenanceMode" class="sr-only peer">
-              <div class="w-10 h-5 bg-white/15 border border-white/30 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-400/80"></div>
+            <label class="ios-glass-switch switch-rose">
+              <input type="checkbox" id="cfgMaintenanceMode">
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
             </label>
           </div>
           <div>
@@ -901,10 +1001,13 @@
             <label for="cfgUpdateUrl" class="block text-xs font-medium text-white/80 mb-1.5">Link tải bản cập nhật</label>
             <input id="cfgUpdateUrl" type="url" placeholder="https://..." class="glass-input w-full px-3 py-2 rounded-2xl text-xs">
           </div>
-          <label class="flex items-center gap-2.5 cursor-pointer pt-0.5">
-            <input type="checkbox" id="cfgForceUpdate" class="w-4 h-4 rounded accent-sky-300">
+          <div class="flex items-center justify-between gap-3 pt-1">
             <span class="text-xs text-white/90">Bắt buộc người dùng cập nhật (Force Update)</span>
-          </label>
+            <label class="ios-glass-switch">
+              <input type="checkbox" id="cfgForceUpdate">
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -918,23 +1021,23 @@
           <div class="divide-y divide-white/10">
             <div class="py-2.5 flex items-center justify-between gap-3">
               <div><div class="text-xs font-medium text-white">Phát nhạc Lossless / FLAC</div><div class="text-[11px] text-white/55">Cho phép chọn chất lượng cao</div></div>
-              <input type="checkbox" id="cfgFeatLossless" class="w-4 h-4 rounded accent-emerald-300 cursor-pointer">
+              <label class="ios-glass-switch"><input type="checkbox" id="cfgFeatLossless"><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></label>
             </div>
             <div class="py-2.5 flex items-center justify-between gap-3">
               <div><div class="text-xs font-medium text-white">Tải nhạc nghe offline</div><div class="text-[11px] text-white/55">Lưu bài hát trên thiết bị</div></div>
-              <input type="checkbox" id="cfgFeatOffline" class="w-4 h-4 rounded accent-emerald-300 cursor-pointer">
+              <label class="ios-glass-switch"><input type="checkbox" id="cfgFeatOffline"><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></label>
             </div>
             <div class="py-2.5 flex items-center justify-between gap-3">
               <div><div class="text-xs font-medium text-white">Hiển thị lời bài hát (Lyrics)</div><div class="text-[11px] text-white/55">Lời chạy theo thời gian thực</div></div>
-              <input type="checkbox" id="cfgFeatLyrics" class="w-4 h-4 rounded accent-emerald-300 cursor-pointer">
+              <label class="ios-glass-switch"><input type="checkbox" id="cfgFeatLyrics"><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></label>
             </div>
             <div class="py-2.5 flex items-center justify-between gap-3">
               <div><div class="text-xs font-medium text-white">Cho phép đăng ký mới</div><div class="text-[11px] text-white/55">Mở cổng tạo tài khoản trên app</div></div>
-              <input type="checkbox" id="cfgFeatSignup" class="w-4 h-4 rounded accent-emerald-300 cursor-pointer">
+              <label class="ios-glass-switch"><input type="checkbox" id="cfgFeatSignup"><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></label>
             </div>
             <div class="py-2.5 flex items-center justify-between gap-3">
               <div><div class="text-xs font-medium text-white">Quảng cáo (Ads)</div><div class="text-[11px] text-white/55">Hiển thị banner cho gói miễn phí</div></div>
-              <input type="checkbox" id="cfgFeatAds" class="w-4 h-4 rounded accent-amber-300 cursor-pointer">
+              <label class="ios-glass-switch switch-amber"><input type="checkbox" id="cfgFeatAds"><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></label>
             </div>
           </div>
         </div>
@@ -946,9 +1049,9 @@
               <i data-lucide="megaphone" class="w-4 h-4 text-amber-200"></i>
               <span>Thông báo đẩy lên App Music</span>
             </h3>
-            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-              <input type="checkbox" id="cfgAnnEnabled" class="sr-only peer">
-              <div class="w-10 h-5 bg-white/15 border border-white/30 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-400/80"></div>
+            <label class="ios-glass-switch switch-amber">
+              <input type="checkbox" id="cfgAnnEnabled">
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
             </label>
           </div>
           <div>
@@ -1560,7 +1663,7 @@
           const rawX = clientX - barRect.left - 5 - btnW / 2;
           const clampedX = Math.min(Math.max(minX, rawX), maxX);
           lens.style.width = btnW + 'px';
-          lens.style.transform = `translateX(${clampedX}px) scale(1.08, 1.16)`;
+          lens.style.transform = `translateX(${clampedX}px) scale(1.28, 1.44)`;
 
           // Live-highlight tab under the bubble
           const centerX = barRect.left + 5 + clampedX + btnW / 2;
@@ -1583,6 +1686,13 @@
           isDragging = false;
           startX = e.clientX;
           targetBtn = null;
+          // Immediately swell into a big liquid-glass oval on press & hold
+          const activeBtn = document.querySelector('.tg-nav-btn.active') || btns[0];
+          const activeRect = activeBtn.getBoundingClientRect();
+          const activeOffsetX = activeRect.left - barRect.left - 5;
+          lens.classList.add('dragging');
+          lens.style.width = activeRect.width + 'px';
+          lens.style.transform = `translateX(${activeOffsetX}px) scale(1.28, 1.44)`;
           try { bar.setPointerCapture(e.pointerId); } catch (err) {}
         });
 
@@ -1590,7 +1700,6 @@
           if (!isDown) return;
           if (!isDragging && Math.abs(e.clientX - startX) > 6) {
             isDragging = true;
-            lens.classList.add('dragging');
           }
           if (isDragging) moveLensToClientX(e.clientX);
         });
@@ -1599,14 +1708,16 @@
           if (!isDown) return;
           isDown = false;
           try { bar.releasePointerCapture(e.pointerId); } catch (err) {}
+          lens.classList.remove('dragging');
           if (isDragging) {
             isDragging = false;
             suppressClick = true;
-            lens.classList.remove('dragging');
             const tab = targetBtn ? targetBtn.dataset.tab : null;
             if (tab) switchTab(tab);
             else updateNavLens();
             setTimeout(() => { suppressClick = false; }, 120);
+          } else {
+            updateNavLens();
           }
         }
 
@@ -3418,7 +3529,92 @@
       // Automatically detects country via IP and translates interface
       // (e.g. VN -> vi, CN/TW/HK/MO/SG -> zh, US/GB/... -> en, JP -> ja, KR -> ko)
       // ============================================================
-      (function initSilentIpLanguage() {
+      // Draggable iOS 27 Liquid Glass Switch Controller (hold & slide thumb smoothly!)
+      (function initDraggableGlassSwitches() {
+        const TRACK_W = 44;
+        const THUMB_W_DRAG = 38;
+        const MIN_X_DRAG = -5; // overhangs left edge symmetrically when held
+        const MAX_X_DRAG = TRACK_W - THUMB_W_DRAG + 1; // 7px -> overhangs right edge symmetrically
+
+        document.querySelectorAll('.ios-glass-switch').forEach((label) => {
+          const input = label.querySelector('input[type="checkbox"]');
+          const track = label.querySelector('.ios-switch-track');
+          const thumb = label.querySelector('.ios-switch-thumb');
+          if (!input || !track || !thumb) return;
+
+          const isRose = label.classList.contains('switch-rose');
+          const isAmber = label.classList.contains('switch-amber');
+          const onRgb = isRose ? [244, 63, 94] : isAmber ? [245, 158, 11] : [52, 211, 94];
+
+          let active = false;
+          let moved = false;
+          let startX = 0;
+          let startProg = 0;
+          let curProg = 0;
+          let suppressClick = false;
+
+          function setDragVisual(prog) {
+            curProg = Math.min(1, Math.max(0, prog));
+            const tx = MIN_X_DRAG + curProg * (MAX_X_DRAG - MIN_X_DRAG);
+            thumb.style.transform = `translateX(${tx}px)`;
+            const a = curProg;
+            const r = Math.round(255 * (1 - a) + onRgb[0] * a);
+            const g = Math.round(255 * (1 - a) + onRgb[1] * a);
+            const b = Math.round(255 * (1 - a) + onRgb[2] * a);
+            const alpha = (0.22 * (1 - a) + 0.94 * a).toFixed(2);
+            track.style.background = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          }
+
+          label.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            active = true;
+            moved = false;
+            startX = e.clientX;
+            startProg = input.checked ? 1 : 0;
+            curProg = startProg;
+            label.classList.add('is-dragging');
+            setDragVisual(startProg);
+            try { label.setPointerCapture(e.pointerId); } catch (err) {}
+          });
+
+          label.addEventListener('pointermove', (e) => {
+            if (!active) return;
+            const dx = e.clientX - startX;
+            if (Math.abs(dx) > 4) moved = true;
+            setDragVisual(startProg + dx / 18);
+          });
+
+          function endDrag(e) {
+            if (!active) return;
+            active = false;
+            try { label.releasePointerCapture(e.pointerId); } catch (err) {}
+            label.classList.remove('is-dragging');
+            thumb.style.transform = '';
+            track.style.background = '';
+
+            if (moved) {
+              const nextChecked = curProg >= 0.5;
+              if (input.checked !== nextChecked) {
+                input.checked = nextChecked;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+              suppressClick = true;
+              setTimeout(() => { suppressClick = false; }, 100);
+            }
+          }
+
+          label.addEventListener('pointerup', endDrag);
+          label.addEventListener('pointercancel', endDrag);
+          label.addEventListener('click', (e) => {
+            if (suppressClick) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }, true);
+        });
+      })();
+
+            (function initSilentIpLanguage() {
         window.__HARMONY_LANG = 'vi';
 
         const COUNTRY_TO_LANG = {
