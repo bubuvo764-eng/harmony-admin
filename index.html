@@ -168,12 +168,23 @@
       pointer-events: none;
     }
 
-    /* Smooth sliding capsule indicator inside the bottom navigation bar */
+    /* Ultra-transparent floating bottom navigation bar & clear sliding lens */
     #telegramNavBar {
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
       overflow: visible !important;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 100%) !important;
+      backdrop-filter: blur(8px) saturate(155%) brightness(1.08) !important;
+      -webkit-backdrop-filter: blur(8px) saturate(155%) brightness(1.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.26) !important;
+      box-shadow:
+        0 16px 40px -14px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06) !important;
+    }
+    #telegramNavBar::before {
+      opacity: 0.45;
     }
     #navActiveLens {
       position: absolute;
@@ -181,15 +192,14 @@
       bottom: 4px;
       left: 5px;
       border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.10) 55%, rgba(255, 255, 255, 0.22) 100%);
-      backdrop-filter: blur(10px) saturate(195%) brightness(1.22);
-      -webkit-backdrop-filter: blur(10px) saturate(195%) brightness(1.22);
-      border: 1.25px solid rgba(255, 255, 255, 0.78);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0.06) 100%);
+      backdrop-filter: blur(3px) saturate(145%) brightness(1.08);
+      -webkit-backdrop-filter: blur(3px) saturate(145%) brightness(1.08);
+      border: 1px solid rgba(255, 255, 255, 0.50);
       box-shadow:
-        0 6px 22px -4px rgba(0, 0, 0, 0.28),
-        0 0 10px rgba(255, 255, 255, 0.22),
-        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92),
-        inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.28);
+        0 4px 14px -4px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.18);
       transition: transform 0.38s cubic-bezier(0.22, 1.32, 0.36, 1), width 0.34s var(--ios-spring), box-shadow 0.18s ease, background 0.18s ease;
       pointer-events: none;
       will-change: transform;
@@ -197,15 +207,14 @@
     }
     #navActiveLens.dragging {
       transition: box-shadow 0.14s ease, background 0.14s ease !important;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 52%, rgba(255, 255, 255, 0.26) 100%);
-      backdrop-filter: blur(5px) saturate(210%) brightness(1.26);
-      -webkit-backdrop-filter: blur(5px) saturate(210%) brightness(1.26);
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.90);
       box-shadow:
-        0 16px 38px -4px rgba(0, 0, 0, 0.38),
-        0 0 26px rgba(255, 255, 255, 0.42),
-        inset 0 2px 3px rgba(255, 255, 255, 0.98),
-        inset 0 -2px 2px rgba(255, 255, 255, 0.40);
+        0 10px 26px -4px rgba(0, 0, 0, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.62);
     }
 
     .tg-nav-btn {
@@ -353,19 +362,20 @@
     .fade-in { animation: fadeIn 0.26s var(--ios-spring); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-    /* APPLE iOS 27 DRAGGABLE LIQUID GLASS TOGGLE SWITCH (matches reference video) */
+    /* APPLE iOS 27 DRAGGABLE LIQUID GLASS TOGGLE SWITCH (100% clear interior when held, matches video) */
     .ios-glass-switch {
       position: relative;
       display: inline-flex;
       align-items: center;
-      width: 44px;
-      height: 24px;
+      width: 56px;
+      height: 28px;
       cursor: pointer;
       flex-shrink: 0;
       touch-action: none;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+      overflow: visible;
     }
     .ios-glass-switch input {
       position: absolute;
@@ -376,75 +386,138 @@
     }
     .ios-switch-track {
       position: relative;
-      width: 44px;
-      height: 24px;
+      width: 56px;
+      height: 28px;
       border-radius: 9999px;
       overflow: visible;
-      background: rgba(255, 255, 255, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(226, 230, 238, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow:
-        inset 0 2px 5px rgba(0, 0, 0, 0.14),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.20);
-      transition: background 0.26s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        inset 0 1px 3px rgba(0, 0, 0, 0.14),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+      transition: background 0.30s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  box-shadow 0.22s ease,
+                  transform 0.28s cubic-bezier(0.22, 1.32, 0.36, 1);
     }
     .ios-glass-switch input:checked + .ios-switch-track {
-      background: linear-gradient(180deg, #34d35e 0%, #24be50 100%);
-      border-color: rgba(167, 243, 208, 0.55);
+      background: linear-gradient(180deg, #32d25e 0%, #24c050 100%);
+      border-color: rgba(255, 255, 255, 0.22);
       box-shadow:
-        0 0 14px rgba(52, 199, 89, 0.32),
-        inset 0 2px 5px rgba(0, 0, 0, 0.10);
+        0 0 12px rgba(46, 204, 113, 0.22),
+        inset 0 1px 2px rgba(0, 0, 0, 0.08);
     }
     .ios-glass-switch.switch-rose input:checked + .ios-switch-track {
       background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
-      border-color: rgba(254, 205, 211, 0.55);
-      box-shadow: 0 0 14px rgba(244, 63, 94, 0.32), inset 0 2px 5px rgba(0, 0, 0, 0.10);
+      border-color: rgba(254, 205, 211, 0.35);
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.24), inset 0 1px 2px rgba(0, 0, 0, 0.08);
     }
     .ios-glass-switch.switch-amber input:checked + .ios-switch-track {
       background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
-      border-color: rgba(254, 240, 138, 0.55);
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.32), inset 0 2px 5px rgba(0, 0, 0, 0.10);
+      border-color: rgba(254, 240, 138, 0.35);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.24), inset 0 1px 2px rgba(0, 0, 0, 0.08);
     }
     .ios-switch-thumb {
       position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 23px;
-      height: 18px;
+      top: 1px;
+      left: 1px;
+      width: 34px;
+      height: 24px;
       border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 247, 252, 0.92) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.96);
+      background: #ffffff;
+      border: 0.5px solid rgba(255, 255, 255, 0.96);
       box-shadow:
-        0 3px 8px rgba(0, 0, 0, 0.22),
-        0 1px 2px rgba(0, 0, 0, 0.14),
-        inset 0 1px 1px rgba(255, 255, 255, 1);
+        0 2px 6px rgba(0, 0, 0, 0.18),
+        0 1px 2px rgba(0, 0, 0, 0.10);
       transform: translateX(0px);
-      transition: transform 0.32s cubic-bezier(0.24, 1.24, 0.38, 1),
-                  width 0.18s ease, height 0.18s ease, top 0.18s ease,
-                  background 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.36s cubic-bezier(0.22, 1.38, 0.36, 1),
+                  width 0.22s cubic-bezier(0.22, 1.34, 0.36, 1),
+                  height 0.22s cubic-bezier(0.22, 1.34, 0.36, 1),
+                  top 0.22s cubic-bezier(0.22, 1.34, 0.36, 1),
+                  background 0.14s ease,
+                  border-color 0.14s ease,
+                  box-shadow 0.16s ease;
       pointer-events: none;
-      will-change: transform, width;
+      will-change: transform, width, height;
+    }
+    .ios-switch-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: inherit;
+      opacity: 0;
+      pointer-events: none;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      transition: opacity 0.14s ease;
     }
     .ios-glass-switch input:checked + .ios-switch-track .ios-switch-thumb {
-      transform: translateX(15px);
+      transform: translateX(18px);
     }
     .ios-glass-switch.is-dragging .ios-switch-track {
       transition: none !important;
     }
+    .ios-glass-switch.is-dragging .ios-switch-thumb,
+    .ios-glass-switch.is-releasing .ios-switch-thumb {
+      transition: width 0.18s cubic-bezier(0.22, 1.34, 0.36, 1),
+                  height 0.18s cubic-bezier(0.22, 1.34, 0.36, 1),
+                  top 0.18s cubic-bezier(0.22, 1.34, 0.36, 1),
+                  background 0.10s ease,
+                  border-color 0.12s ease,
+                  box-shadow 0.14s ease !important;
+    }
     .ios-glass-switch.is-dragging .ios-switch-thumb {
-      transition: width 0.14s cubic-bezier(0.22, 1.32, 0.36, 1), height 0.14s cubic-bezier(0.22, 1.32, 0.36, 1), top 0.14s cubic-bezier(0.22, 1.32, 0.36, 1), background 0.14s ease, box-shadow 0.14s ease !important;
-      width: 32px;
-      height: 26px;
-      top: -2px;
-      z-index: 20;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.18) 52%, rgba(255, 255, 255, 0.40) 100%);
-      backdrop-filter: blur(5px) saturate(210%) brightness(1.24);
-      -webkit-backdrop-filter: blur(5px) saturate(210%) brightness(1.24);
-      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      width: 52px;
+      height: 38px;
+      top: -6px;
+      z-index: 30;
+      /* 100% transparent interior — zero white haze/fill inside the knob */
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1.75px solid rgba(255, 255, 255, 0.96);
       box-shadow:
-        0 10px 26px rgba(0, 0, 0, 0.34),
-        0 0 14px rgba(255, 255, 255, 0.36),
-        inset 0 1.5px 2.5px rgba(255, 255, 255, 1),
-        inset 0 -1.5px 2.5px rgba(255, 255, 255, 0.46);
+        0 8px 20px rgba(0, 0, 0, 0.22),
+        0 2px 6px rgba(0, 0, 0, 0.12),
+        0 0 0 0.5px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.72);
+    }
+    .ios-glass-switch.is-dragging .ios-switch-thumb::after {
+      opacity: 1;
+      background: transparent !important;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .ios-glass-switch.is-tapping .ios-switch-thumb {
+      width: 52px;
+      height: 38px;
+      top: -6px;
+      z-index: 30;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1.75px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.22),
+        0 2px 6px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.72);
+    }
+    .ios-glass-switch.is-tapping .ios-switch-thumb::after {
+      opacity: 1;
+    }
+
+    /* Locked AI button state */
+    .ai-btn-locked {
+      opacity: 0.56 !important;
+      filter: grayscale(0.35);
+      cursor: not-allowed !important;
+    }
+    .ai-btn-locked:hover {
+      transform: none !important;
     }
   </style>
 </head>
@@ -533,16 +606,15 @@
   <!-- Circular Floating AI Chat Button (Inside Main Dashboard) -->
   <button id="openMainAiChatBtn" type="button" title="Trò chuyện cùng AI" aria-label="Trò chuyện cùng AI" style="position:fixed;bottom:164px;right:20px;z-index:45;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;" class="hidden w-[52px] h-[52px] rounded-full liquid-dock items-center justify-center hover:scale-105 active:scale-95 transition shadow-[0_12px_34px_-6px_rgba(139,92,246,0.55)] border border-white/45 group">
     <span class="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 border border-white/50 flex items-center justify-center shadow-md">
-      <i data-lucide="sparkles" class="w-4.5 h-4.5 text-white"></i>
+      <i data-lucide="bot" class="w-4.5 h-4.5 text-white"></i>
     </span>
   </button>
 
-  <!-- Floating Google Gemini AI Support Button (FAB) -->
-  <button id="openGeminiSupportBtn" type="button" title="Hỗ trợ đăng ký bằng AI Google Gemini" aria-label="Mở trợ lý AI Google Gemini" style="position:fixed;bottom:20px;right:20px;z-index:71;" class="liquid-dock rounded-full pl-3.5 pr-4 py-2.5 flex items-center gap-2.5 hover:scale-105 active:scale-95 transition shadow-[0_12px_36px_-6px_rgba(96,165,250,0.55)] border border-white/50 group">
-      <span class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/55 flex items-center justify-center shrink-0 shadow-md">
-        <i data-lucide="headset" class="w-4 h-4 text-white"></i>
+  <!-- Floating Google Gemini AI Support Button (FAB - Circular Icon Only, Draggable) -->
+  <button id="openGeminiSupportBtn" type="button" title="Hỗ trợ đăng ký bằng AI Google Gemini" aria-label="Mở trợ lý AI Google Gemini" style="position:fixed;bottom:20px;right:20px;z-index:71;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;" class="w-[52px] h-[52px] rounded-full liquid-dock flex items-center justify-center hover:scale-105 active:scale-95 transition shadow-[0_12px_36px_-6px_rgba(96,165,250,0.55)] border border-white/50 group">
+      <span class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/55 flex items-center justify-center shrink-0 shadow-md">
+        <i data-lucide="headset" class="w-4.5 h-4.5 text-white"></i>
       </span>
-      <span class="text-xs sm:text-sm font-semibold text-white text-crisp">Bộ phận hỗ trợ</span>
   </button>
 
   <!-- DEDICATED PAGE: GOOGLE GEMINI AI REGISTRATION SUPPORT (Redesigned + Free Model Selector) -->
@@ -2955,7 +3027,7 @@
           ? ''
           : supportOpenedFromApp
           ? `<div class="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 border border-white/45 flex items-center justify-center shrink-0 mb-1 shadow">
-               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-white"></i>
+               <i data-lucide="bot" class="w-3.5 h-3.5 text-white"></i>
              </div>`
           : `<div class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-500 border border-white/45 flex items-center justify-center shrink-0 mb-1 shadow">
                <i data-lucide="headset" class="w-3.5 h-3.5 text-white"></i>
@@ -3097,7 +3169,14 @@
 
       let lastAiMode = null;
 
+      const AI_SUPPORT_LOCKED = false;
+      const AI_MAIN_CHAT_LOCKED = false;
+
       function openAiChatPage(fromMainApp) {
+        if ((fromMainApp && AI_MAIN_CHAT_LOCKED) || (!fromMainApp && AI_SUPPORT_LOCKED)) {
+          showToast(fromMainApp ? 'AI trò chuyện hiện đang tạm khóa' : 'Nút AI Bộ phận hỗ trợ hiện đang tạm khóa', 'info');
+          return;
+        }
         const mode = fromMainApp ? 'app' : 'support';
         supportOpenedFromApp = !!fromMainApp;
         document.body.classList.add('gemini-open');
@@ -3122,7 +3201,7 @@
           if (hTitle) hTitle.textContent = 'Trợ lý AI · HarmonyAdmin';
           if (hSub) hSub.textContent = 'Trò chuyện tự do, ý tưởng nhạc, viết lời & cấu hình app';
           if (hIconBox) hIconBox.className = 'w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 border border-white/55 flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(167,139,250,0.45)]';
-          if (hIcon) hIcon.setAttribute('data-lucide', 'sparkles');
+          if (hIcon) hIcon.setAttribute('data-lucide', 'bot');
           if (chipsSup) { chipsSup.classList.add('hidden'); chipsSup.classList.remove('flex'); }
           if (chipsApp) { chipsApp.classList.remove('hidden'); chipsApp.classList.add('flex'); }
           if (chatInput) chatInput.placeholder = 'Nhắn gì cũng được hoặc gửi ảnh...';
@@ -3156,7 +3235,88 @@
         lucide.createIcons({ nodes: [page] });
       }
 
-      document.getElementById('openGeminiSupportBtn').addEventListener('click', () => openAiChatPage(false));
+      (function initDraggableSupportFab() {
+        const fab = document.getElementById('openGeminiSupportBtn');
+        if (!fab) return;
+        const POS_KEY = 'harmony_support_fab_pos_v1';
+
+        function clampPos(left, top) {
+          const pad = 10;
+          const w = fab.offsetWidth || 52;
+          const h = fab.offsetHeight || 52;
+          const maxL = Math.max(pad, window.innerWidth - w - pad);
+          const maxT = Math.max(pad, window.innerHeight - h - pad);
+          return {
+            left: Math.min(Math.max(pad, left), maxL),
+            top: Math.min(Math.max(pad, top), maxT)
+          };
+        }
+
+        function applyPos(left, top) {
+          const pos = clampPos(left, top);
+          fab.style.left = pos.left + 'px';
+          fab.style.top = pos.top + 'px';
+          fab.style.right = 'auto';
+          fab.style.bottom = 'auto';
+          return pos;
+        }
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+          if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+            applyPos(saved.left, saved.top);
+          }
+        } catch (e) {}
+
+        let dragging = false;
+        let moved = false;
+        let startX = 0, startY = 0, origL = 0, origT = 0;
+
+        fab.addEventListener('pointerdown', (e) => {
+          if (AI_SUPPORT_LOCKED || fab.disabled) return;
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          dragging = true;
+          moved = false;
+          const rect = fab.getBoundingClientRect();
+          startX = e.clientX;
+          startY = e.clientY;
+          origL = rect.left;
+          origT = rect.top;
+          fab.style.cursor = 'grabbing';
+          fab.style.transition = 'none';
+          try { fab.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        fab.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.hypot(dx, dy) > 6) moved = true;
+          if (moved) applyPos(origL + dx, origT + dy);
+        });
+
+        function finishDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          fab.style.cursor = 'grab';
+          fab.style.transition = '';
+          try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
+          if (moved) {
+            const rect = fab.getBoundingClientRect();
+            try { localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top })); } catch (err) {}
+          } else {
+            openAiChatPage(false);
+          }
+        }
+
+        fab.addEventListener('pointerup', finishDrag);
+        fab.addEventListener('pointercancel', finishDrag);
+        window.addEventListener('resize', () => {
+          if (fab.style.left && fab.style.top) {
+            applyPos(parseFloat(fab.style.left), parseFloat(fab.style.top));
+          }
+        });
+      })();
       (function initDraggableMainAiFab() {
         const fab = document.getElementById('openMainAiChatBtn');
         if (!fab) return;
@@ -3195,6 +3355,7 @@
         let startX = 0, startY = 0, origL = 0, origT = 0;
 
         fab.addEventListener('pointerdown', (e) => {
+          if (AI_MAIN_CHAT_LOCKED || fab.disabled) return;
           if (e.button !== 0 && e.pointerType === 'mouse') return;
           dragging = true;
           moved = false;
@@ -3762,10 +3923,8 @@
       })();
 
       (function initDraggableGlassSwitches() {
-        const TRACK_W = 44;
-        const THUMB_W_DRAG = 32;
-        const MIN_X_DRAG = -3; // subtle symmetric overhang when held
-        const MAX_X_DRAG = 9;
+        const MIN_X_DRAG = -6;
+        const MAX_X_DRAG = 6;
 
         document.querySelectorAll('.ios-glass-switch').forEach((label) => {
           const input = label.querySelector('input[type="checkbox"]');
@@ -3775,53 +3934,73 @@
 
           const isRose = label.classList.contains('switch-rose');
           const isAmber = label.classList.contains('switch-amber');
-          const onRgb = isRose ? [244, 63, 94] : isAmber ? [245, 158, 11] : [52, 211, 94];
+          const onRgb = isRose ? [244, 63, 94] : isAmber ? [245, 158, 11] : [42, 200, 88];
 
           let active = false;
           let moved = false;
           let startX = 0;
+          let lastX = 0;
+          let lastTime = 0;
           let startProg = 0;
           let curProg = 0;
           let suppressClick = false;
+          let releaseTimer = null;
+          let stretchResetTimer = null;
 
-          function setDragVisual(prog) {
+          function setDragVisual(prog, stretchX = 1) {
             curProg = Math.min(1, Math.max(0, prog));
             const tx = MIN_X_DRAG + curProg * (MAX_X_DRAG - MIN_X_DRAG);
-            thumb.style.transform = `translateX(${tx}px)`;
+            const sx = stretchX.toFixed(3);
+            const sy = (1 / Math.sqrt(stretchX)).toFixed(3);
+            thumb.style.transform = `translateX(${tx}px) scale(${sx}, ${sy})`;
             const a = curProg;
-            const r = Math.round(255 * (1 - a) + onRgb[0] * a);
-            const g = Math.round(255 * (1 - a) + onRgb[1] * a);
-            const b = Math.round(255 * (1 - a) + onRgb[2] * a);
-            const alpha = (0.22 * (1 - a) + 0.94 * a).toFixed(2);
+            const r = Math.round(226 * (1 - a) + onRgb[0] * a);
+            const g = Math.round(230 * (1 - a) + onRgb[1] * a);
+            const b = Math.round(238 * (1 - a) + onRgb[2] * a);
+            const alpha = (0.34 * (1 - a) + 0.96 * a).toFixed(2);
             track.style.background = `rgba(${r}, ${g}, ${b}, ${alpha})`;
           }
 
           label.addEventListener('pointerdown', (e) => {
             if (e.button !== 0 && e.pointerType === 'mouse') return;
+            clearTimeout(releaseTimer);
+            clearTimeout(stretchResetTimer);
             active = true;
             moved = false;
             startX = e.clientX;
+            lastX = e.clientX;
+            lastTime = performance.now();
             startProg = input.checked ? 1 : 0;
             curProg = startProg;
+            label.classList.remove('is-releasing', 'is-tapping');
             label.classList.add('is-dragging');
-            setDragVisual(startProg);
+            setDragVisual(startProg, 1);
             try { label.setPointerCapture(e.pointerId); } catch (err) {}
           });
 
           label.addEventListener('pointermove', (e) => {
             if (!active) return;
+            const now = performance.now();
+            const dt = Math.max(8, now - lastTime);
+            const vx = (e.clientX - lastX) / dt; // px/ms
+            lastX = e.clientX;
+            lastTime = now;
             const dx = e.clientX - startX;
             if (Math.abs(dx) > 4) moved = true;
-            setDragVisual(startProg + dx / 18);
+            // Subtle elastic stretch while dragging quickly like in the video
+            const stretch = Math.min(1.07, 1 + Math.abs(vx) * 0.08);
+            setDragVisual(startProg + dx / 24, stretch);
+            clearTimeout(stretchResetTimer);
+            stretchResetTimer = setTimeout(() => {
+              if (active) setDragVisual(curProg, 1);
+            }, 70);
           });
 
           function endDrag(e) {
             if (!active) return;
             active = false;
+            clearTimeout(stretchResetTimer);
             try { label.releasePointerCapture(e.pointerId); } catch (err) {}
-            label.classList.remove('is-dragging');
-            thumb.style.transform = '';
-            track.style.background = '';
 
             if (moved) {
               const nextChecked = curProg >= 0.5;
@@ -3829,8 +4008,22 @@
                 input.checked = nextChecked;
                 input.dispatchEvent(new Event('change', { bubbles: true }));
               }
+              label.classList.remove('is-dragging');
+              label.classList.add('is-releasing');
+              thumb.style.transform = '';
+              track.style.background = '';
+              releaseTimer = setTimeout(() => label.classList.remove('is-releasing'), 220);
               suppressClick = true;
-              setTimeout(() => { suppressClick = false; }, 100);
+              setTimeout(() => { suppressClick = false; }, 110);
+            } else {
+              // Quick tap: brief crystal-clear liquid swell as knob snaps across
+              label.classList.remove('is-dragging');
+              thumb.style.transform = '';
+              track.style.background = '';
+              label.classList.add('is-tapping');
+              releaseTimer = setTimeout(() => {
+                label.classList.remove('is-tapping');
+              }, 170);
             }
           }
 
